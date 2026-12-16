@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計（17 行業大類）、國發會重點產業人才供需推估（27 項產業）、教育部學生數預測與校務資訊公開平臺資料為判準</div>
-  <div class="ver">Ver.3　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.4　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -379,6 +379,26 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
     <h2><span class="no">9</span>既有系所轉型建議</h2>
     <div class="body">
       <div id="transBox"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="no">10</span>計畫書初稿產出</h2>
+    <div class="body">
+      <p class="hint">依第 1 至 6 節之輸入與第 7 節之評估結果，自動產生《碩士班院所系科學位學程「增設」計畫書（表1）》初稿，格式比照教育部表件。內容涵蓋前面幾頁表格、目錄，以及第一章設立理由至第四章人力需求評估；第五章以後依表件保留標題並預留空白。</p>
+      <div id="planNote"></div>
+      <div class="btnrow" style="margin:12px 0 0;">
+        <button class="btn" id="planBtn">下載增設計畫書初稿（Word）</button>
+      </div>
+      <div id="planMsg" style="margin-top:12px;"></div>
+      <div class="flag y" style="margin-top:14px;"><b>產出前請先了解本功能的限制</b>
+        <ul style="margin:6px 0 0;padding-left:19px;">
+          <li>本系統無從取得本系（所）之創系沿革、研究中心、產學合作對象、國際合作、師資名冊、課程架構、設備與空間等資料，該等段落一律以<b>黃底【　】標示</b>預留，請自行補實後刪除標示。本系統不代為編造。</li>
+          <li>前面幾頁表格中的生師比、師資結構、校舍建築面積等全校統計值，欄位已保留，數值留空待填。</li>
+          <li>初稿以「必要性」為論述觀點撰寫，所引用之產業數據、競爭校系資料均來自本系統第 2 節與第 5 節，送審前請至原始來源核對最新版本。</li>
+          <li>評估結果未達建議申請門檻時，系統仍提供初稿，惟全件會標註「僅供參考」。</li>
+          <li>本件為初稿，非正式申請文件。計畫書仍須依第9條檢具十項提報資料，並依第12條完成校內程序。</li>
+        </ul></div>
     </div>
   </section>
 
@@ -1492,6 +1512,10 @@ function evaluate(){
     vText=`總分 ${total.toFixed(1)} 分。${compLine}本案在產業需求、AI 衝擊韌性、校內差異化或生源承受力上存在根本性問題，新設將直接承受招生與退場風險。`;
   }
 
+  /* 供第 10 節計畫書初稿取用 */
+  window.__EVAL = {total, s1, s2, s3, s4, s5, vClass, vTitle, vText, flags, gateFail,
+                   inds, jobs, ovs, CS, calc, compLine};
+
   /* --- 輸出 --- */
   document.getElementById('verdictBox').innerHTML=
     `<div class="verdict ${vClass}"><h3>${vTitle}</h3><p>${vText}</p></div>`;
@@ -1793,10 +1817,497 @@ document.getElementById('gateAll').addEventListener('click',()=>{ setGates(true)
 document.getElementById('gateNone').addEventListener('click',()=>{ setGates(false); });
 
 document.getElementById('runBtn').addEventListener('click',()=>{ if(COMP.length===0) buildComp(); evaluate(); });
+
+/* ============================================================
+   第 10 節　計畫書初稿產出
+   瀏覽器端自行組出合法 .docx（ZIP store + OOXML），不依賴外部套件。
+   ============================================================ */
+
+/* ---------- ZIP（僅 store，不壓縮） ---------- */
+const CRCT = (() => { const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+  return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRCT[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(entries) {
+  const enc = new TextEncoder(), parts = [], cds = [];
+  let off = 0;
+  for (const e of entries) {
+    const nb = enc.encode(e.name), data = e.data, crc = crc32(data), len = data.length;
+    const lf = new Uint8Array(30 + nb.length), dv = new DataView(lf.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, len, true); dv.setUint32(22, len, true);
+    dv.setUint16(26, nb.length, true);
+    lf.set(nb, 30);
+    parts.push(lf, data);
+    const cd = new Uint8Array(46 + nb.length), cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, len, true); cv.setUint32(24, len, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true);
+    cd.set(nb, 46);
+    cds.push(cd);
+    off += lf.length + len;
+  }
+  const cdSize = cds.reduce((a, b) => a + b.length, 0);
+  const eo = new Uint8Array(22), ev = new DataView(eo.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+  const all = [...parts, ...cds, eo];
+  const total = all.reduce((a, b) => a + b.length, 0);
+  const out = new Uint8Array(total);
+  let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+
+/* ---------- OOXML 輔助 ---------- */
+const XE = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FNT = '<w:rFonts w:ascii="Times New Roman" w:eastAsia="標楷體" w:hAnsi="Times New Roman"/>';
+function wr(t, o) {
+  o = o || {};
+  const sz = o.sz || 24;
+  const rpr = `<w:rPr>${FNT}${o.b ? '<w:b/>' : ''}${o.u ? '<w:u w:val="single"/>' : ''}` +
+    `${o.color ? `<w:color w:val="${o.color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>` +
+    `${o.hl ? `<w:highlight w:val="${o.hl}"/>` : ''}</w:rPr>`;
+  return String(t).split('\n').map((seg, i) =>
+    `<w:r>${rpr}${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${XE(seg)}</w:t></w:r>`).join('');
+}
+function wp(runs, o) {
+  o = o || {};
+  // w:pPr 子元素須依 schema 次序：pStyle → pageBreakBefore → spacing → ind → jc
+  const pr = `<w:pPr>${o.style ? `<w:pStyle w:val="${o.style}"/>` : ''}` +
+    `${o.pb ? '<w:pageBreakBefore/>' : ''}` +
+    `<w:spacing w:line="${o.line || 360}" w:lineRule="auto" w:after="${o.after === undefined ? 120 : o.after}"${o.before ? ` w:before="${o.before}"` : ''}/>` +
+    `${o.ind ? `<w:ind w:left="${o.ind.left || 0}" w:firstLine="${o.ind.first || 0}" w:hanging="${o.ind.hang || 0}"/>` : ''}` +
+    `${o.align ? `<w:jc w:val="${o.align}"/>` : ''}</w:pPr>`;
+  return `<w:p>${pr}${runs || ''}</w:p>`;
+}
+const T  = (t, o) => wp(wr(t, o), Object.assign({ ind: { first: 480 } }, o));   // 內文
+const TL = (t, o) => wp(wr(t, o), o || {});                                    // 齊左無縮排
+const H1 = t => wp(wr(t, { b: true, sz: 30, color: '000000' }), { before: 320, after: 180 });
+const H2 = t => wp(wr(t, { b: true, sz: 26 }), { before: 220, after: 120, ind: { left: 240 } });
+const H3 = t => wp(wr(t, { b: true, sz: 24 }), { before: 160, after: 100, ind: { left: 480 } });
+const LI = (t, lv) => wp(wr(t), { ind: { left: 480 + (lv || 0) * 320, first: 0 }, after: 80 });
+const BLANK = n => Array(n || 1).fill(wp('')).join('');
+const PH = t => wp(wr('【' + t + '】', { hl: 'yellow', b: true }), { ind: { left: 480 }, after: 100 });
+
+function tc(text, o) {
+  o = o || {};
+  const w = o.w || 1000;
+  const runs = Array.isArray(text)
+    ? text.map(x => wp(wr(x.t, x), { after: 0, line: 280, align: o.align })).join('')
+    : wp(wr(text, o), { after: 0, line: 280, align: o.align });
+  return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>` +
+    `${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}` +
+    `${o.vm ? `<w:vMerge w:val="${o.vm}"/>` : ''}` +
+    `${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ''}` +
+    `<w:vAlign w:val="center"/></w:tcPr>${runs || wp('')}</w:tc>`;
+}
+function tr(cells) { return `<w:tr>${cells}</w:tr>`; }
+function tbl(rows, widths) {
+  const total = widths.reduce((a, b) => a + b, 0);
+  const grid = widths.map(w => `<w:gridCol w:w="${w}"/>`).join('');
+  const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+    .map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders>` +
+    `<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${rows.join('')}</w:tbl>` + wp('', { after: 120 });
+}
+
+/* ---------- 文件組裝 ---------- */
+function buildDocx(bodyXml) {
+  const enc = new TextEncoder();
+  const sect = `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>` +
+    `<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>` +
+    `<w:docGrid w:linePitch="360"/></w:sectPr>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}${sect}</w:body></w:document>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr>${FNT}<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault>
+<w:pPrDefault><w:pPr><w:spacing w:line="360" w:lineRule="auto" w:after="120"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:styleId="Normal" w:default="1"><w:name w:val="Normal"/></w:style></w:styles>`;
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const drels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  return zipStore([
+    { name: '[Content_Types].xml', data: enc.encode(ct) },
+    { name: '_rels/.rels', data: enc.encode(rels) },
+    { name: 'word/_rels/document.xml.rels', data: enc.encode(drels) },
+    { name: 'word/document.xml', data: enc.encode(doc) },
+    { name: 'word/styles.xml', data: enc.encode(styles) }
+  ]);
+}
+
+/* ---------- 取用評估狀態 ---------- */
+function planState() {
+  const E = window.__EVAL;
+  if (!E) return null;
+  const sel = id => { const e = document.getElementById(id); return e.options[e.selectedIndex].text; };
+  const best = E.inds.length ? E.inds.map(i => ({ i, r: indScore(i) })).sort((a, b) => b.r.v - a.r.v)[0] : null;
+  const campus = val('campus');
+  return {
+    E, best,
+    name: document.getElementById('draftName').value.trim() || '（擬議名稱待定）',
+    caseN: sel('caseType'), caseV: val('caseType'),
+    unitN: sel('unitType'), unitV: val('unitType'),
+    colN: sel('college'), colV: val('college'),
+    camN: sel('campus'), camV: campus,
+    year: val('entryYear'), quota: num('quota'),
+    src: srcRow(), conv: isConv(),
+    ok: E.gateFail.length === 0 && E.total >= (isConv() ? 50 : 55),
+    poor: E.gateFail.length > 0 || E.total < (isConv() ? 35 : 40)
+  };
+}
+
+/* ---------- 各章內容 ---------- */
+function planIndustryEvidence(S) {
+  const b = S.best; if (!b) return [];
+  const i = b.i, out = [];
+  if (i.tier === 'sector') {
+    out.push(`依勞動部「115年6月底職位空缺概況調查」，${i.name}職缺數 ${i.vac.toLocaleString()} 個、職缺率 ${i.rate.toFixed(1)}%（工業及服務業整體 3.3%），全時職缺平均對外招募時間 ${i.mon} 個月（整體 3.1 個月）。`);
+  } else {
+    out.push(`依${i.org}辦理之「${i.period}重點產業人才供需調查及推估」，${i.name}每年平均新增人才需求 ${i.need}，占該產業總就業人數 ${i.ratioLo === i.ratioHi ? i.ratioHi + '%' : i.ratioLo + '～' + i.ratioHi + '%'}。`);
+    if (i.shortage > 0) out.push(`同系列調查顯示，${i.shortage}% 業者反映該產業人才不足。`);
+    const Sc = i.sector ? SECTORS[i.sector] : null;
+    if (Sc) out.push(`對照勞動部同期行業別統計，${Sc.n}職缺 ${Sc.v.toLocaleString()} 個、職缺率 ${Sc.r.toFixed(1)}%、全時職缺平均對外招募時間 ${Sc.m} 個月。`);
+  }
+  return out;
+}
+function planCompEvidence(S) {
+  const C = S.E.CS; if (!C) return [];
+  return [`依教育部大專校院校務資訊公開平臺 114 學年度「新生（含境外生）註冊率—以系（所）統計」，「${C.field}」領域於「${C.lvName}」學制全國共 ${C.total} 個班別，本計畫納入比較者 ${C.n} 個，分布於 ${C.schools} 校（一般大學 ${C.nU} 校、技專校院 ${C.nT} 校，其中私立 ${C.priv} 校），核定招生名額合計 ${C.qTot} 人，名額加權平均新生註冊率 ${C.wAvg.toFixed(1)}%，其中 ${C.bad} 個班別連續二學年新生註冊率未達 ${C.th}%。`];
+}
+
+function chap1(S) {
+  const x = [];
+  x.push(H1('一、設立理由'));
+  x.push(T(`本校為私立技專校院，於少子女化與招生名額總量管制雙重壓力下，系所結構之調整已非選擇性議題，而係維繫辦學能量之必要作為。本案「${S.name}」之提出，係本於${S.colN}既有教學能量，回應產業人力需求結構之轉變，並依《專科以上學校總量發展規模與資源條件標準》所定條件辦理。以下分項說明設立之必要性。`));
+
+  x.push(H2('（一）產業人力需求具官方統計佐證，非屬主觀推論'));
+  planIndustryEvidence(S).forEach(t => x.push(T(t)));
+  x.push(T('上開數據均取自中央主管機關之例行性調查，具公信力且可供審查單位查核。本案之人力需求論據建立於此等官方統計之上，而非僅以產業趨勢之一般性描述為據。'));
+
+  x.push(H2('（二）既有人才培育管道不足以支應，設立具不可替代性'));
+  if (S.E.CS) {
+    planCompEvidence(S).forEach(t => x.push(T(t)));
+    const C = S.E.CS;
+    if (C.wAvg < 80) x.push(T(`同類班別之名額加權平均新生註冊率為 ${C.wAvg.toFixed(1)}%，顯示既有供給端本身即面臨招生困難，本案須以明確之次領域區隔與實務導向定位切入，不宜以通用名稱正面競爭。此一區隔即為本案存在之理由。`));
+    else x.push(T(`同類班別之名額加權平均新生註冊率為 ${C.wAvg.toFixed(1)}%，顯示該領域之人才培育管道運作尚屬穩健，市場對此類人才之吸納能力足以支持本案之設立。`));
+  } else {
+    x.push(PH('請補充：全國同類系所之設置概況與招生情形，可由本系統第 5 節產出'));
+  }
+
+  x.push(H2('（三）本校既有能量足以承接，不須另行建置'));
+  if (S.src) {
+    x.push(T(`本案之來源班別為「${S.src.n}」（${DNTXT[S.src.dn]}${LVTXT[S.src.lv]}），114 學年度核定招生名額 ${S.src.q} 人，新生註冊率 ${S.src.r1 === null ? '—' : S.src.r1 + '%'}，113 學年度為 ${S.src.r0 === null ? '—' : S.src.r0 + '%'}。本案不增加招生名額總量，係於總量內調整既有名額之學制歸屬，對學校整體資源配置不生額外負擔。`));
+    if (S.src.r1 !== null && S.src.r1 < 70)
+      x.push(T('來源班別近二學年新生註冊率偏低，正為本案提出之事由本身。若該班別之報考者實際多為在職人士，卻編列於日間學制，註冊率不足即為學制與生源結構不相符之結果，調整學制係對症之處置，而非迴避問題。'));
+  } else {
+    x.push(T(`本案由${S.colN}提出，${S.camN}之既有師資、空間與設備為本案之基礎。`));
+    x.push(PH('請補充：本系（所）創立年度、沿革、既有研究中心或重點培育基地、歷年教學與研究成果'));
+  }
+
+  x.push(H2('（四）畢業生就業職類具備對 AI 衝擊之韌性'));
+  if (S.E.jobs.length) {
+    const avg = S.E.jobs.reduce((a, j) => a + j.score, 0) / S.E.jobs.length;
+    x.push(T(`本案畢業生之主要就業職類為${S.E.jobs.map(j => j.name).join('、')}。經依人工智慧對各職類之替代風險分級評估，平均風險分級為 ${avg.toFixed(2)}（1 為高替代風險，4 為成長型職類）。`));
+    x.push(T(avg >= 3
+      ? '上開職類多屬需現場判斷、跨域整合或人際協作之工作型態，短期內不易被自動化工具取代，人才培育之投入具長期效益。'
+      : '上開職類中部分屬例行性程度較高者，本案之課程規劃將以提升判斷、整合與協作能力為重點，避免培育方向與可自動化之作業內容重疊。'));
+  } else {
+    x.push(PH('請補充：本案畢業生之主要就業職類，可由本系統第 3 節產出'));
+  }
+
+  x.push(H2('（五）符合法定設立條件'));
+  const gf = S.E.gateFail;
+  x.push(T(gf.length === 0
+    ? '經依《專科以上學校總量發展規模與資源條件標準》第3條、第4條、第8條、第9條及第12條自我檢核，本案所涉各項門檻條件均已符合，具備提出申請之基礎。各項數值詳如前附自我檢核表。'
+    : `經自我檢核，下列條件尚待補足：${gf.map(g => g.t.replace(/（.*?）/g, '')).join('；')}。本案應於補足上開條件後提出，或於計畫書中載明補足之時程與具體作法。`));
+
+  x.push(H2('（六）綜合理由'));
+  x.push(T(`綜上，本案之必要性建立於四項可檢證之基礎：產業人力需求有中央主管機關之官方統計支持；既有培育管道與本案定位有明確區隔；本校既有教學能量足以承接，不須另行建置；畢業職類具長期存續價值。於私立技專校院辦學條件日益嚴峻之情勢下，系所結構之主動調整為維繫教育品質與學生權益之必要作為。本案爰依規定檢具計畫書報請核定。`));
+  return x;
+}
+
+function chap2(S) {
+  const x = [];
+  x.push(H1('二、發展重點及特色'));
+  x.push(T(`本案以${S.colN}既有教學能量為基礎，依產業人力需求結構與本校定位，訂定下列發展重點。`));
+  x.push(H2('（一）發展定位'));
+  x.push(T(`本${S.unitN}定位為培育${S.best ? S.best.i.name + '領域' : '該產業領域'}之高階實務人才，以實務應用能力之養成為核心，區隔於一般大學以學術理論為主之培育取向。`));
+  x.push(PH('請補充：本案之核心課程主軸三至四項，及其與既有系所課程之區隔'));
+  x.push(H2('（二）培育目標'));
+  x.push(T('本案之培育目標如下，各目標均對應具體課程與評量機制：'));
+  ['培養該專業領域之進階專業知識與技術應用能力。',
+   '培養問題界定、方案研擬與批判性思考之能力。',
+   '培養理論與實務整合之能力，具備將學理轉化為可執行方案之素養。',
+   '開發專案領導、跨域協調與資源統合之能力。',
+   '強化社會參與及產學合作之實作經驗。',
+   '培養持續自我學習與因應技術變遷之態度。'].forEach((t, k) => x.push(LI((k + 1) + '. ' + t)));
+  x.push(H2('（三）與既有系所之區隔'));
+  if (S.E.ovs.length) {
+    x.push(T(`經檢核，本校與本案領域相近者為${S.E.ovs.map(u => u.n + (u.stopped ? '（已於 ' + u.stopped + ' 學年度停招）' : '')).join('、')}。`));
+    const live = S.E.ovs.filter(u => !u.stopped);
+    if (live.length) x.push(T(`本案與上開在招單位之區隔，須於課程地圖、師資專長與就業職類三面向具體說明，避免招生時相互稀釋。`));
+    const st = S.E.ovs.filter(u => u.stopped);
+    if (st.length) x.push(T(`其中${st.map(u => u.n).join('、')}業已停招，本案如涉及該領域之重新進入，應說明師資、課程與產業對接條件較停招當時有何實質改變。`));
+    x.push(PH('請補充：本案與上列既有單位之課程地圖對照表，標示共用基礎課程與專屬專業課程之比例'));
+  } else {
+    x.push(T('經檢核，本校現有系所與本案領域無直接重疊，本案具備明確之獨立定位。'));
+  }
+  x.push(H2('（四）特色作法'));
+  x.push(PH('請補充：本案之具體特色作法，例如業師協同教學、實務專題、產學合作專案、證照對應、國際交流等，並列舉已簽署之合作對象'));
+  return x;
+}
+
+function chap3(S) {
+  const x = [];
+  x.push(H1('三、與本院、所、系、科、學位學程相關之地區特色'));
+  const camTxt = {
+    taipei: '本案於臺北文山校區辦理。該校區位處大臺北生活圈，鄰近捷運系統，與本區服務業、設計服務業及專業技術服務業之聚集區位連結便利，有利於產學合作、業師延聘與在職人員就學。',
+    hsinchu: '本案於新竹湖口校區辦理。該校區鄰近新竹地區工業區聚落，與製造業、營建工程業之廠商聚集區位相鄰，有利於實習場域安排、設備共用及產學合作之建立。',
+    both: '本案採雙校區辦理。臺北文山校區與服務業及設計服務業連結較強，新竹湖口校區與製造業及營建工程業連結較強，兩校區之互補性為本案之區位條件。'
+  }[S.camV];
+  x.push(T(camTxt));
+  if (S.best && S.best.i.sector) {
+    const Sc = SECTORS[S.best.i.sector];
+    x.push(T(`依勞動部 115 年 6 月底職位空缺概況調查，${Sc.n}全國職缺 ${Sc.v.toLocaleString()} 個、職缺率 ${Sc.r.toFixed(1)}%、全時職缺平均對外招募時間 ${Sc.m} 個月，可作為本案畢業生就業市場容量之參考。`));
+  }
+  x.push(PH('請補充：本校所在縣市及鄰近區域之該產業廠商家數、從業人數，可查詢主計總處工業及服務業普查或經濟部工廠登記資料'));
+  x.push(PH('請補充：本系（所）已建立之在地產學合作對象、合作內容與起訖期間'));
+  x.push(PH('請補充：本系（所）參與之地方政府委託案、社區服務或區域型計畫'));
+  x.push(H2('地區特色結語'));
+  x.push(T('本案之區位條件使其在實習安排、業師延聘與產學合作上具備可及性，此一條件為計畫可行性之實質支撐，而非形式上之地理描述。'));
+  return x;
+}
+
+function chap4(S) {
+  const x = [];
+  x.push(H1('四、本院、所、系、科、學位學程與國家社會人力需求評估'));
+  x.push(H2('（一）配合國家政策之人力需求'));
+  planIndustryEvidence(S).forEach(t => x.push(T(t)));
+  if (S.E.inds.length > 1)
+    x.push(T(`本案另對接${S.E.inds.filter(i => i !== S.best.i).map(i => i.name).join('、')}等領域，各該領域之官方調查數值詳如本系統第 2 節佐證明細。`));
+  x.push(PH('請補充：本案對應之國家政策文件名稱與相關段落，例如國家發展計畫、淨零排放路徑、重點產業政策等'));
+
+  x.push(H2('（二）本案與人力需求之對應關係'));
+  if (S.E.jobs.length) {
+    x.push(T(`本案畢業生之主要就業職類為${S.E.jobs.map(j => j.name).join('、')}，均屬上開產業調查所列之需求職類範疇。`));
+  }
+  x.push(T('惟須說明者，產業人才供需調查所衡量者為企業端之新增人力需求，其對應之人才層級與本案之培育層級須逐一對照，不宜逕以產業整體缺口推論本案之招生需求。'));
+  if (S.unitV === 'masterPT')
+    x.push(T('本案為碩士在職專班，其生源為既有從業人員之進修需求，與前開調查所衡量之企業新聘需求並非同一事項。本案之需求佐證應另以本校歷年報考者之在職比例、服務單位分布，以及鄰近區域該產業從業人數規模為主要依據。'));
+
+  x.push(H2('（三）招生來源評估'));
+  x.push(T(`本案規劃招生名額 ${S.quota} 人，預定自 ${S.year} 學年度起招生。`));
+  if (S.src) {
+    const est1 = S.src.r1 === null ? null : Math.round(S.src.q * S.src.r1 / 100);
+    x.push(T(`生源承接自來源班別「${S.src.n}」。該班別 114 學年度核定名額 ${S.src.q} 人、新生註冊率 ${S.src.r1 === null ? '—' : S.src.r1 + '%'}${est1 !== null ? `（推估實際註冊約 ${est1} 人）` : ''}，113 學年度註冊率 ${S.src.r0 === null ? '—' : S.src.r0 + '%'}。本案招生名額之訂定已參酌上開實際註冊情形。`));
+  } else {
+    x.push(PH('請補充：本案之學生來源分析，包含鄰近區域相關科系每年畢業生人數、本校相關系所之升學意願調查'));
+  }
+  if (S.E.CS && S.E.CS.list && S.E.CS.list.length) {
+    x.push(T('他校相同或相近系所之招生情形如下表。'));
+    const W = [2600, 2800, 1500, 1100, 1100];
+    const rows = [tr(['學校', '系所名稱', '學制', '核定名額', '114學年度註冊率']
+      .map((t, k) => tc(t, { w: W[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
+    S.E.CS.list.slice(0, 40).forEach(d => {
+      const L = LEVELS.find(l => l.f(d));
+      rows.push(tr([
+        tc(d.s.n + (d.s.priv ? '（私立）' : '（公立）'), { w: W[0], sz: 22 }),
+        tc(d.n, { w: W[1], sz: 22 }),
+        tc(L ? L.n : '', { w: W[2], sz: 22 }),
+        tc(String(d.q), { w: W[3], sz: 22, align: 'right' }),
+        tc(d.r1 === null ? '—' : d.r1 + '%', { w: W[4], sz: 22, align: 'right' })
+      ].join('')));
+    });
+    x.push(tbl(rows, W));
+    x.push(TL('【資料來源：教育部大專校院校務資訊公開平臺，114 學年度新生（含境外生）註冊率—以系（所）統計】', { sz: 22 }));
+    planCompEvidence(S).forEach(t => x.push(T(t)));
+  }
+
+  x.push(H2('（四）人力需求評估結語'));
+  x.push(T(`本案之設立係以官方人力需求統計為據，以本校既有教學能量為基礎，並已就他校同類系所之招生情形進行比較。於私立技專校院面臨生源結構變動之情勢下，本案之提出係為使既有教學資源對應於實際存在之人力需求，俾維繫辦學效能並保障學生受教品質。`));
+  return x;
+}
+
+/* ---------- 前面幾頁表格 ---------- */
+function planFrontTables(S) {
+  const x = [];
+  const cb = (on, t) => (on ? '■' : '□') + t;
+  x.push(wp(wr(`${S.year}學年度${S.unitN}院所系科學位學程「增設」計畫書（表1）`, { b: true, sz: 30 }), { align: 'center', after: 200 }));
+  if (S.poor) x.push(wp(wr('※ 本件為系統自動產生之初稿，評估結果未達建議申請門檻，僅供參考 ※', { b: true, color: 'B3261E' }), { align: 'center', after: 200 }));
+
+  const W1 = [1800, 2600, 2200, 2600];
+  const r1 = [];
+  const row = (a, b, c, d) => r1.push(tr(
+    (d === undefined
+      ? [tc(a, { w: W1[0], b: true, fill: 'F2F7F4' }), tc(b, { w: W1[1] + W1[2] + W1[3], span: 3 })]
+      : [tc(a, { w: W1[0], b: true, fill: 'F2F7F4' }), tc(b, { w: W1[1] }), tc(c, { w: W1[2], b: true, fill: 'F2F7F4' }), tc(d, { w: W1[3] })]
+    ).join('')));
+  row('校名：', '中國科技大學', '校碼：', '');
+  row('申請案名稱', S.name, '細學類代碼', '');
+  row('招生學制：', S.unitN, '所屬學院：', S.colN);
+  row('授予學位名稱：', '', '領域別', '');
+  row('建議送審類別（主領域）', '□工業類（含農業、海事）　□管理類（含商管、資管）　□醫護類　□社會科學類（含教育、法律）　□人文藝術類');
+  row('建議送審類別（副領域）', '□工業類（含農業、海事）　□管理類（含商管、資管）　□醫護類　□社會科學類（含教育、法律）　□人文藝術類');
+  row('上課校區', S.camN, '預定招生學年度', S.year + ' 學年度');
+  row('擬申請招生名額', S.quota + ' 人', '案件性質', S.caseN);
+  row('本案是否曾申請過', '■本案為第一次申請　□本案曾申請未通過，曾於申請之增設學年度：');
+  row('校務會議', '是否已校務會議決議通過：□是（會議日期：　　　　　提案編號：　　　　　）　□否（預計召開日期：　　　　　）');
+  r1.push(tr([tc('申請單位主管與聯絡人', { w: W1[0], b: true, fill: 'F2F7F4' }),
+    tc('姓名：　　　　　單位／職稱：　　　　　聯絡電話：　　　　　電子郵件：', { w: W1[1] + W1[2] + W1[3], span: 3 })].join('')));
+  x.push(tbl(r1, W1));
+
+  // 國內相關系所參考資料
+  x.push(wp(wr('國內設有與本申請案名相關系所學位學程之參考資料', { b: true, sz: 26 }), { before: 200, after: 120 }));
+  const W2 = [2400, 3000, 1300, 1300, 1200];
+  const r2 = [tr(['學校', '學系（所）', '學制', '核定名額', '114學年度註冊率']
+    .map((t, k) => tc(t, { w: W2[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
+  if (S.E.CS && S.E.CS.list) {
+    S.E.CS.list.slice(0, 40).forEach(d => {
+      const L = LEVELS.find(l => l.f(d));
+      r2.push(tr([tc(d.s.n, { w: W2[0], sz: 22 }), tc(d.n, { w: W2[1], sz: 22 }),
+        tc(L ? L.n : '', { w: W2[2], sz: 22 }), tc(String(d.q), { w: W2[3], sz: 22, align: 'right' }),
+        tc(d.r1 === null ? '—' : d.r1 + '%', { w: W2[4], sz: 22, align: 'right' })].join('')));
+    });
+  } else {
+    r2.push(tr(W2.map(w => tc('', { w })).join('')));
+  }
+  x.push(tbl(r2, W2));
+  x.push(TL('【資料來源：教育部大專校院校務資訊公開平臺】', { sz: 22 }));
+
+  // 摘要表
+  x.push(wp(wr('摘　要', { b: true, sz: 30 }), { align: 'center', before: 300, after: 120, pb: true }));
+  x.push(TL('【每項皆須填寫，每欄字數以 200 字為限】', { sz: 22 }));
+  const W3 = [1600, 7600];
+  const abs = [
+    ['設立理由', `本案為${S.caseN}。${S.best ? planIndustryEvidence(S)[0] : ''}本校為私立技專校院，於少子女化與總量管制之下，系所結構調整為維繫辦學能量之必要作為。本案以${S.colN}既有教學能量為基礎，使教育資源對應於實際存在之人力需求。`],
+    ['發展定位', `本${S.unitN}定位為培育${S.best ? S.best.i.name + '領域' : '該產業領域'}之高階實務人才，以實務應用能力養成為核心，區隔於一般大學之學術理論取向。`],
+    ['培育目標', '培養進階專業知識與技術應用能力、問題界定與批判性思考能力、理論與實務整合能力、專案領導與跨域協調能力、產學合作實作經驗，以及因應技術變遷之持續學習態度。'],
+    ['課程規劃', '【請補充：核心課程主軸、必選修結構、學分數配置、實務專題與論文要求】'],
+    ['畢業生就業發展', S.E.jobs.length ? `主要就業職類為${S.E.jobs.map(j => j.name).join('、')}。` : '【請補充：主要就業職類】'],
+    ['主管機關', '【請補充：本案所涉之中央目的事業主管機關】'],
+    ['與目的事業主管機關政策之關連性', '【請補充：本案對應之政策文件名稱與相關段落】']
+  ];
+  const r3 = abs.map(a => tr([tc(a[0], { w: W3[0], b: true, fill: 'F2F7F4' }), tc(a[1], { w: W3[1], sz: 22 })].join('')));
+  x.push(tbl(r3, W3));
+
+  // 全校資源條件符合情形自我檢核表
+  x.push(wp(wr('全校資源條件符合情形自我檢核表', { b: true, sz: 28 }), { align: 'center', before: 300, after: 120, pb: true }));
+  x.push(TL('說明：生師比、師資結構之計算基準日，及各項應達標準，依《專科以上學校總量發展規模與資源條件標準》規定辦理。', { sz: 22 }));
+  const W4 = [700, 2200, 1800, 2400, 1100, 1000];
+  const r4 = [tr(['項次', '應符合之條件', '應達標準', '計算公式', '學校現況', '符合與否']
+    .map((t, k) => tc(t, { w: W4[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
+  [['1', '全校生師比值', '科大及技術學院應低於 27；專科學校應低於 35', '全校日間學制、進修學制加權學生數÷全校專任師資與兼任師資折算數之總和'],
+   ['2', '全校日間生師比值', '應低於 23', '全校日間學制加權學生數÷全校專任師資與兼任師資折算數之總和'],
+   ['3', '全校研究生生師比值', '應低於 10', '全校日間碩士班、碩士在職專班、博士班學生數÷全校專任師資與兼任師資折算數之總和'],
+   ['4', '全校專任助理教授以上師資結構', '應達規定比率', '全校專任助理教授以上人數÷全校專任教師總數'],
+   ['5', '最近一次評鑑結果', '應符合附表三規定', '依教育部評鑑結果認定'],
+   ['6', '校舍建築面積', '應符合第9條第2項規定', '依建築物使用執照登記面積計算']]
+    .forEach(a => r4.push(tr([tc(a[0], { w: W4[0], sz: 22, align: 'center' }), tc(a[1], { w: W4[1], sz: 22 }),
+      tc(a[2], { w: W4[2], sz: 22 }), tc(a[3], { w: W4[3], sz: 22 }), tc('', { w: W4[4] }),
+      tc('□符合\n□不符合', { w: W4[5], sz: 22 })].join(''))));
+  x.push(tbl(r4, W4));
+  x.push(TL('【學校現況欄之數值請依基準日實際統計填列，本欄系統不代為填寫。】', { sz: 22 }));
+
+  // 系設立碩士班之增設申請條件符合情形自我檢核表
+  if (S.unitV === 'master' || S.unitV === 'masterPT') {
+    x.push(wp(wr('系設立碩士班之增設申請條件符合情形自我檢核表', { b: true, sz: 28 }), { align: 'center', before: 300, after: 120, pb: true }));
+    x.push(TL('說明：系申請增設碩士班（碩士在職專班）者填寫本表；申請系所非本類型者免填。', { sz: 22 }));
+    const W5 = [700, 3600, 2600, 1300, 1000];
+    const r5 = [tr(['項次', '應符合之條件', '應達標準', '系所現況', '符合與否']
+      .map((t, k) => tc(t, { w: W5[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
+    [['1', '系所專任助理教授以上師資人數', '依附表三規定'],
+     ['2', '系所專任教師最近三年學術著作或產學合作成果', '依附表四規定'],
+     ['3', '系所設立年限', '依附表三規定'],
+     ['4', '相近學制班別近二學年新生註冊率', '依第8條第3款規定，碩士班及碩士在職專班連續二學年未達 70% 者，得調整其招生名額'],
+     ['5', '系所空間及主要設備', '應足供教學研究所需'],
+     ['6', '專業圖書及期刊', '應符合規定'],
+     ['7', '學位論文品質管控機制', '應建立並載明']]
+      .forEach(a => r5.push(tr([tc(a[0], { w: W5[0], sz: 22, align: 'center' }), tc(a[1], { w: W5[1], sz: 22 }),
+        tc(a[2], { w: W5[2], sz: 22 }), tc('', { w: W5[3] }), tc('□符合\n□不符合', { w: W5[4], sz: 22 })].join(''))));
+    x.push(tbl(r5, W5));
+    x.push(TL('【系所現況欄之數值請依實際情形填列，本欄系統不代為填寫。】', { sz: 22 }));
+  }
+  return x;
+}
+
+function planToc(S) {
+  const x = [];
+  x.push(wp(wr('目　　錄', { b: true, sz: 32 }), { align: 'center', before: 200, after: 200, pb: true }));
+  x.push(TL('說明：本目錄為提供審查委員審查時查閱之用，頁碼請自行編寫。', { sz: 22 }));
+  const items = ['一、設立理由', '二、發展重點及特色', '三、與本院、所、系、科、學位學程相關之地區特色',
+    '四、本院、所、系、科、學位學程與國家社會人力需求評估', '五、課程規劃', '六、師資規劃',
+    '七、專任教師產學合作成果與學術表現', '八、現有主要設備及增購計畫',
+    '九、與本院、所、系、科、學位學程相關之專業圖書及期刊', '十、空間規劃',
+    '十一、學位論文品質管控機制', '十二、本案所經過之校內程序簡述'];
+  const W = [7800, 1400];
+  const rows = items.map(t => tr([tc(t, { w: W[0] }), tc('', { w: W[1], align: 'right' })].join('')));
+  x.push(tbl(rows, W));
+  return x;
+}
+
+function planRest(S) {
+  const x = [];
+  [['五、課程規劃', '請填列課程架構表、必選修學分配置、各科目名稱與學分數、課程與培育目標之對應。'],
+   ['六、師資規劃', '請填列專任師資名冊、學經歷、專長、授課科目，及自學生入學學年度起每學年增聘專任師資之規劃。'],
+   ['七、專任教師產學合作成果與學術表現', '請依規定格式填列最近三年之學術著作、產學合作案與技術移轉成果。'],
+   ['八、現有主要設備及增購計畫', '請填列現有主要設備清單、金額，及增購計畫與經費來源。'],
+   ['九、與本院、所、系、科、學位學程相關之專業圖書及期刊', '請填列相關專業圖書冊數、期刊種數及電子資源。'],
+   ['十、空間規劃', '請填列現有及規劃使用之空間位置、面積與用途。'],
+   ['十一、學位論文品質管控機制', '請說明論文指導、計畫書審查、口試、原創性比對及申訴之機制。'],
+   ['十二、本案所經過之校內程序簡述', '請依序載明系（所）務會議、院務會議、校課程委員會、校務發展委員會及校務會議之日期與決議。']]
+    .forEach(a => { x.push(H1(a[0])); x.push(PH('本節由本系統預留空白，' + a[1])); x.push(BLANK(6)); });
+  return x;
+}
+
+/* ---------- 產出 ---------- */
+function planFileName(S) {
+  const nm = S.name.replace(/[^一-龥A-Za-z0-9 _-]/g, '');
+  return `增設計畫書初稿_${nm || '未命名'}_${S.year}學年度_${rocStamp()}.docx`;
+}
+function buildPlanDocx() {
+  const S = planState();
+  if (!S) return null;
+  let b = '';
+  b += planFrontTables(S).join('');
+  b += planToc(S).join('');
+  b += wp('', { pb: true });
+  if (S.poor) {
+    b += wp(wr('※ 僅供參考 ※', { b: true, sz: 30, color: 'B3261E' }), { align: 'center', after: 120 });
+    b += TL(`本件係由「新設系所適當性評估與命名建議系統」依使用者勾選之條件自動產生之初稿。本案評估結果為「${S.E.vTitle}」，${S.E.gateFail.length > 0 ? '法規門檻尚有未通過項目' : '總分未達建議申請門檻'}，以下內容僅供研擬方向之參考，不宜逕行作為送審文件。`, { color: 'B3261E' });
+    b += BLANK(1);
+  }
+  b += chap1(S).join('');
+  b += chap2(S).join('');
+  b += chap3(S).join('');
+  b += chap4(S).join('');
+  b += planRest(S).join('');
+  b += wp('', { pb: true });
+  b += wp(wr('附註', { b: true, sz: 26 }), { after: 120 });
+  b += TL('一、本件為「新設系所適當性評估與命名建議系統」依使用者於該系統第 1 至 6 節勾選之條件自動產生之初稿，非正式申請文件。', { sz: 22 });
+  b += TL('二、凡以黃底【　】標示者，為本系統無從取得之資料，請提案單位自行補實後刪除標示。', { sz: 22 });
+  b += TL('三、本件所引用之官方統計數值，請於送審前至原始來源核對最新版本。各項資料來源詳見該系統頁面底部之資料來源清單。', { sz: 22 });
+  b += TL(`四、本件產生時之評估結果：${S.E.vTitle}，總分 ${S.E.total.toFixed(1)} 分（產業人力需求 ${S.E.s1.toFixed(1)}／25、AI 衝擊韌性 ${S.E.s2.toFixed(1)}／20、校內差異化 ${S.E.s3.toFixed(1)}／20、外部競爭 ${S.E.s4.toFixed(1)}／20、生源承受力 ${S.E.s5.toFixed(1)}／15）。`, { sz: 22 });
+  b += TL(`五、產生日期：中華民國 ${new Date().getFullYear() - 1911} 年 ${new Date().getMonth() + 1} 月 ${new Date().getDate()} 日　系統版本：${SYSVER}`, { sz: 22 });
+  return { data: buildDocx(b), name: planFileName(S), S };
+}
+
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
-const SYSVER='Ver.3', SYSVER_FILE='Ver03';
+const SYSVER='Ver.4', SYSVER_FILE='Ver04';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
@@ -1983,6 +2494,39 @@ document.getElementById('printBtn').addEventListener('click', async ()=>{
     showMsg('b','已嘗試以備援方式下載報告。若瀏覽器未出現下載，請將本工具的網址在新分頁單獨開啟後再按一次。');
   }catch(e){
     showMsg('r','此環境同時封鎖新視窗與檔案下載。請將本工具的網址複製到新分頁單獨開啟，再按一次本鈕。');
+  }
+});
+
+document.getElementById('planBtn').addEventListener('click', async ()=>{
+  if(!document.getElementById('verdictBox').innerHTML.trim() || !window.__EVAL){
+    document.getElementById('planMsg').innerHTML='<div class="flag y">尚未執行評估。請先按「執行評估並生成名稱建議」，再產出計畫書初稿。</div>'; return; }
+  let out;
+  try{ out = buildPlanDocx(); }
+  catch(e){ document.getElementById('planMsg').innerHTML='<div class="flag r">產生計畫書初稿時發生錯誤：'+(e&&e.message?e.message:e)+'</div>'; return; }
+  if(!out){ document.getElementById('planMsg').innerHTML='<div class="flag y">無法取得評估結果，請重新執行評估。</div>'; return; }
+  const msg = c => document.getElementById('planMsg').innerHTML = '<div class="flag '+c[0]+'">'+c[1]+'</div>';
+  const tail = out.S.poor ? '本案評估結果未達建議申請門檻，全件已標註「僅供參考」。' : '';
+  const dl = await raceDL(6000);
+  if(dl){
+    try{
+      await dl.save({filename:out.name, data:out.data});
+      msg(['g','計畫書初稿已下載：'+out.name+'。請以 Word 開啟，黃底標示處為待補資料。'+tail]); return;
+    }catch(err){
+      const c=(err&&err.code)||'unavailable';
+      if(c==='declined'){ msg(['y','您取消了下載。若要產出，請再按一次並於提示中允許存檔。']); return; }
+      if(c==='host_unavailable'){ msg(['y','目前的應用程式無法存檔。請在電腦的瀏覽器中開啟本工具後再試。']); return; }
+      if(c==='rate_limited'){ msg(['y','下載請求過於頻繁，請稍候數秒後再按一次。']); return; }
+    }
+  }
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([out.data],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    a.download=out.name;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+    msg(['g','計畫書初稿已下載：'+out.name+'。請以 Word 開啟，黃底標示處為待補資料。'+tail]);
+  }catch(e){
+    msg(['r','此環境封鎖檔案下載。請將本工具的網址在新分頁單獨開啟後再按一次。']);
   }
 });
 
