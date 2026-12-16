@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計、國發會重點產業人才供需推估、教育部學生數預測與校務資訊公開平臺資料為判準</div>
-  <div class="ver">Ver.14　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.15　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -1639,7 +1639,7 @@ a{color:#1E4E79;text-decoration:none;word-break:break-all;}
 <div class="hd">
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估報告${nm?'　'+esc(nm):''}</h1>
-  <div class="meta">產出日期：中華民國 ${roc}　｜　系統版本：Ver.14<br>
+  <div class="meta">產出日期：中華民國 ${roc}　｜　系統版本：Ver.15<br>
   資料基準：校內與競爭校系資料均為 114 學年度（含一般大學與技專校院各學制）<br>
   評估依據：《專科以上學校總量發展規模與資源條件標準》（112年12月27日修正）</div>
 </div>
@@ -1682,7 +1682,21 @@ document.getElementById('printBtn').addEventListener('click', async ()=>{
     showMsg('y','尚未執行評估。請先按「執行評估並生成名稱建議」，再產出報告。'); return; }
   const html=reportHTML().replace(/<details(?![^>]*\bopen\b)/g,'<details open');
 
-  // 路徑一：新視窗直接開啟，可立即列印
+  // 路徑一：以 Blob 網址在新分頁開啟，分頁具有真實網址，列印與另存最穩定
+  let url=null;
+  try{ url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})); }catch(e){ url=null; }
+  if(url){
+    let w1=null;
+    try{ w1=window.open(url,'_blank'); }catch(e){ w1=null; }
+    if(w1){
+      setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 120000);
+      showMsg('g','報告已在新分頁開啟。在該分頁按「立即列印／另存 PDF」，或直接按 Ctrl+P（Mac 為 Cmd+P），於「目的地」選擇「另存為 PDF」。');
+      return;
+    }
+    try{ URL.revokeObjectURL(url); }catch(e){}
+  }
+
+  // 路徑二：新視窗直接寫入
   let w=null;
   try{ w=window.open('','_blank'); }catch(e){ w=null; }
   if(w && w.document){
@@ -1693,8 +1707,8 @@ document.getElementById('printBtn').addEventListener('click', async ()=>{
     }catch(e){ try{ w.close(); }catch(e2){} }
   }
 
-  // 路徑二：透過下載能力存檔
-  showMsg('b','新視窗被瀏覽器封鎖，改以下載方式產出報告，請稍候並留意確認提示。');
+  // 路徑三：透過下載能力存檔
+  showMsg('b','新分頁被瀏覽器封鎖，改以下載方式產出報告，請稍候並留意確認提示。');
   const dl = await raceDL(6000);
   if(dl){
     try{
@@ -1710,7 +1724,7 @@ document.getElementById('printBtn').addEventListener('click', async ()=>{
     }
   }
 
-  // 路徑三：備援
+  // 路徑四：備援
   try{
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
