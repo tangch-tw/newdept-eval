@@ -144,8 +144,8 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
 <header class="banner">
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
-  <div class="sub">以勞動部職缺統計、國發會重點產業人才供需推估、教育部學生數預測與校務資訊公開平臺資料為判準</div>
-  <div class="ver">Ver.1　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="sub">以勞動部職缺統計（17 行業大類）、國發會重點產業人才供需推估（27 項產業）、教育部學生數預測與校務資訊公開平臺資料為判準</div>
+  <div class="ver">Ver.2　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -229,6 +229,10 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="body">
     <p class="hint">下列指標取自國家發展委員會「重點產業人才供需調查及推估」。教育部115年5月8日發力字第1151100448號書函明示，該調查結果應納入系所增設調整之參考，故本構面為評分主軸。</p>
 
+    <div class="btnrow" style="margin:0 0 12px;">
+      <button class="btn sec" id="suggestInds" style="padding:7px 16px;font-size:14.5px;">依第 1 節學院自動建議</button>
+      <button class="btn sec" id="clearInds" style="padding:7px 16px;font-size:14.5px;">清除勾選</button>
+    </div>
     <div id="indBox"></div>
 
     <div id="evidenceBox"></div>
@@ -379,9 +383,9 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <h2><span class="no">　</span>資料來源</h2>
   <div class="body">
     <ul class="src" id="srcList">
-      <li>勞動部，「115年6月底職位空缺概況調查統計結果」，115年9月30日發布。<a href="https://www.mol.gov.tw/1607/1632/1633/99227/post" target="_blank" rel="noopener">連結</a>（另參115年3月底調查結果 <a href="https://www.mol.gov.tw/1607/1632/1633/93190/" target="_blank" rel="noopener">連結</a>；歷年職位空缺統計表 <a href="https://statdb.mol.gov.tw/html/mon/22120.pdf" target="_blank" rel="noopener">連結</a>）</li>
-      <li>國家發展委員會，「115-117年重點產業人才供需調查及推估（114年辦理成果彙整報告）」，彙整經濟部、數位發展部、農業部、環境部及金融監督管理委員會等 5 部會辦理之 17 項產業調查。<a href="https://theme.ndc.gov.tw/manpower/cp.aspx?n=2BA9CE65B2E8A63C&s=105136C7F51785DE" target="_blank" rel="noopener">連結</a></li>
-      <li>國家發展委員會，產業人力供需資訊網「未來3年重點產業人才調查及推估」（含114-116年共 20 項產業調查，設計服務產業、旅行業等）。<a href="https://theme.ndc.gov.tw/manpower/Content_List.aspx?n=C18D75289A0D07E3" target="_blank" rel="noopener">連結</a></li>
+      <li>勞動部，「115年6月底職位空缺概況調查統計結果」，115年9月30日發布。本系統第 2 節第二層之 17 個行業大類職缺數、職缺率取自該調查附表二，全時職缺平均對外招募時間取自附表四；工業及服務業整體為職缺 296,143 個、職缺率 3.3%、平均招募 3.1 個月。<a href="https://www.mol.gov.tw/1607/1632/1633/99227/post" target="_blank" rel="noopener">連結</a>（另參115年3月底調查結果 <a href="https://www.mol.gov.tw/1607/1632/1633/93190/" target="_blank" rel="noopener">連結</a>；歷年職位空缺統計表 <a href="https://statdb.mol.gov.tw/html/mon/22120.pdf" target="_blank" rel="noopener">連結</a>）</li>
+      <li>國家發展委員會，「115-117年重點產業人才供需調查及推估（114年辦理成果彙整報告）」，彙整經濟部、數位發展部、農業部、環境部及金融監督管理委員會等 5 部會辦理之 17 項產業調查。本系統第 2 節第一層之 IC設計、通訊、智慧機械、離岸風電、化學材料、健康福祉、能源技術服務、零售業、人工智慧應用服務、循環農業、農事服務、資源化產業、銀行業、證券業、投信投顧業、期貨業、保險業等 17 項之每年平均新增需求與占總就業人數比，均取自此報告各產業之推估表。<a href="https://theme.ndc.gov.tw/manpower/cp.aspx?n=2BA9CE65B2E8A63C&s=105136C7F51785DE" target="_blank" rel="noopener">連結</a></li>
+      <li>國家發展委員會，「114-116年重點產業人才供需調查及推估（113年辦理成果彙整報告）」，20 項產業調查。本系統第 2 節第一層另採其中未見於 115-117 年調查之 10 項：航空、造船、設計服務、紡織、造紙、餐飲業、精準健康、旅行業、旅宿業、觀光遊樂業。兩期調查合計 27 項，為第一層之完整範圍。<a href="https://theme.ndc.gov.tw/manpower/Content_List.aspx?n=C18D75289A0D07E3" target="_blank" rel="noopener">連結</a></li>
       <li>教育部，「各教育階段學生數預測報告（115～130學年度）」，115年8月13日發布。<a href="https://stats.moe.gov.tw/files/analysis/115_st_report.pdf" target="_blank" rel="noopener">摘要分析 PDF</a>　<a href="https://depart.moe.edu.tw/ed4500/News_Content.aspx?n=48EBDB3B9D51F2B8&sms=F78B10654B1FDBB5&s=8E751C15DB8BE44C" target="_blank" rel="noopener">刊物目錄</a></li>
       <li>教育部，大專校院校務資訊公開平臺「學12-1.新生(含境外生)註冊率-以『系(所)』統計」，114學年度。本系統第 5 節之競爭校系資料即取自此表，範圍為全國大專校院全部學制（日間與進修之學士班含四技、二技、二專、五專、碩士班、碩士在職專班、博士班），共 146 校、8,005 筆，一般大學與技專校院均納入，並附 113 學年度對照值。<a href="https://udb.moe.edu.tw/udata/StatDepartmentRegistrationRate" target="_blank" rel="noopener">查詢頁</a>　同一資料亦公開於政府資料開放平臺「大學、技專校院各系所註冊率」（提供機關：教育部高等教育司）<a href="https://data.gov.tw/dataset/26228" target="_blank" rel="noopener">資料集</a></li>
       <li>《專科以上學校總量發展規模與資源條件標準》，民國112年12月27日修正。<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0030050" target="_blank" rel="noopener">全國法規資料庫</a></li>
@@ -402,44 +406,177 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
 <script>
 /* ============ 資料表 ============ */
 
-// 重點產業（國發會重點產業人才供需調查及推估）
-// shortage: 業者反映人才不足比例(%)；ratio: 每年平均新增需求占總就業人數比(%)上限；need: 每年平均新增需求(人)
-// tier: official＝國家發展委員會重點產業人才供需調查及推估；proxy＝勞動部職缺統計或人力銀行調查之替代指標
-// recruit: 全時職缺平均對外招募時間（月），無資料者以整體平均 3.1 個月為中性值
+// ===== 第一層：國家發展委員會重點產業人才供需調查及推估（舉證力強） =====
+// shortage：業者反映人才不足比例(%)，0 表示該調查摘錄未提供此數值
+// ratioLo/ratioHi：每年平均新增需求占該產業總就業人數比(%)
+// sector：對應之勞動部行業大類，用於取得全時職缺平均對外招募時間
 const INDUSTRIES = [
-  {id:'ai', name:'人工智慧應用服務產業', period:'115-117年', org:'數位發展部', tier:'official', recruit:null,
-   shortage:73.8, ratioLo:20.3, ratioHi:22.8, need:'3,457～4,227 人（114-116年推估）',
-   note:'114年調查有 73.8% 業者表示人才不足、僅 2.4% 認為供給充裕；調查並指出「質」的不足較「量」的不足更為關鍵，瓶頸在實務型與跨域型人才。',
-   kw:['人工智慧','AI','智慧','資料','數據']},
-  {id:'ic', name:'IC 設計產業', period:'114-116年', org:'經濟部產業發展署', tier:'official', recruit:null,
-   shortage:68.0, ratioLo:5.5, ratioHi:7.9, need:'3,073～4,610 人',
-   note:'113年調查有 68% 業者認為人才供給不足；需求最多前三大職缺為數位 IC 工程師、類比 IC 工程師及人工智慧工程師，逾 50% 業者表示招募困難。',
-   kw:['半導體','積體電路','電子','晶片']},
-  {id:'retail', name:'零售業', period:'115-117年', org:'經濟部商業發展署', tier:'official', recruit:null,
-   shortage:34.6, ratioLo:2.5, ratioHi:3.1, need:'13,552～16,564 人（約 14,800 人）',
-   note:'114年調查 34.6% 業者認為人才不足、45.7% 認為均衡、19.7% 認為充裕；推估每年平均新增供給 15,550 人，與需求區間重疊，整體屬供需接近均衡。',
-   kw:['零售','商務','行銷','流通','電商']},
-  {id:'design', name:'設計服務產業', period:'114-116年', org:'經濟部產業發展署', tier:'official', recruit:null,
-   shortage:34.2, ratioLo:0, ratioHi:0, need:'報告未提供摘錄數值',
-   note:'113年調查 55.7% 業者認為供需平衡、34.2% 反映不足、10.1% 認為充裕，報告明言「設計服務產業尚無明顯人才缺口存在」。需求集中於工業產品、平面視覺、插畫、品牌形象、產品包裝等 5 類設計師，以及設計商業顧問與專案管理人員；招募困難者為設計總監與資深工業設計師，屬資深職缺而非新鮮人職缺。',
-   kw:['設計','視覺','傳達','媒體','產品']},
-  {id:'travel', name:'旅行業', period:'114-116年', org:'交通部觀光署', tier:'official', recruit:null,
-   shortage:0, ratioLo:4.7, ratioHi:5.8, need:'1,874～2,309 人（新增供給約 1,079 人）',
-   note:'新增需求高於新增供給，供給面存在缺口，惟整體規模不大。',
-   kw:['觀光','旅遊','休閒','餐旅']},
-  {id:'construct', name:'營建工程（依勞動部職缺統計研判）', period:'115年6月底', org:'勞動部', tier:'proxy', recruit:4.0,
-   shortage:55, ratioLo:0, ratioHi:0, need:'職缺 17,944 個，職缺率 3.4%',
-   note:'全時職缺平均對外招募時間 4.0 個月，在主要行業中僅次於醫療保健及社會工作服務業的 4.6 個月，屬招募困難度高之行業。全時職缺占比達 99% 以上，屬正職需求而非彈性工時需求。本項非國發會重點產業調查項目，係依勞動部職缺統計研判。',
-   kw:['營建','建築','土木','施工','防災','結構']},
-  {id:'care', name:'長期照顧服務（依衛福部及人力銀行調查研判）', period:'115年', org:'衛生福利部等', tier:'proxy', recruit:4.6,
-   shortage:87.5, ratioLo:0, ratioHi:0, need:'2026 年人力缺口推估 17,969 人',
-   note:'87.5% 機構長期人力不足。惟缺口集中於第一線照顧服務員（占 60.8%），該職類投入意願低、任職 3 年以上僅 24.7%，非高教學歷人力之主要去向；可由高教填補者為督導、個案管理、照護科技與機構營運職務。本項非國發會重點產業調查項目。',
-   kw:['照顧','長照','健康','福祉','高齡']},
-  {id:'green', name:'淨零永續與碳管理（跨產業衍生需求）', period:'—', org:'—', tier:'proxy', recruit:null,
-   shortage:0, ratioLo:0, ratioHi:0, need:'無單一官方推估數值',
-   note:'尚無專屬之重點產業人才供需調查項目，須以附掛於營建、製造、能源技術服務等產業之方式舉證。若以此為主訴求，計畫書須自行建立需求佐證（如企業訪談、碳盤查查證機構家數、法規義務對象家數），不可逕稱缺口。',
-   kw:['永續','淨零','碳','綠建築','能源','循環']}
+  {id:"ic", name:"IC 設計產業", group:"ict", tier:'official', org:"經濟部產業發展署", period:"115-117年",
+   shortage:68.0, ratioLo:5.9, ratioHi:6.1, need:"2,620～3,997 人", needHi:3997, sector:"s_manu",
+   note:"115-117年推估，每年平均新增需求 2,620～3,997 人，占該產業總就業人數 5.9～6.1%。另據同系列調查，68.0% 業者反映人才不足。", kw:["半導體", "積體電路", "電子", "晶片"]},
+  {id:"comm", name:"通訊產業", group:"ict", tier:'official', org:"經濟部產業發展署", period:"115-117年",
+   shortage:0, ratioLo:3.9, ratioHi:4.7, need:"4,120～5,040 人", needHi:5040, sector:"s_manu",
+   note:"115-117年推估，每年平均新增需求 4,120～5,040 人，占該產業總就業人數 3.9～4.7%。", kw:["通訊", "5G", "電信", "網路"]},
+  {id:"ai", name:"人工智慧應用服務產業", group:"ict", tier:'official', org:"數位發展部數位產業署", period:"115-117年",
+   shortage:73.8, ratioLo:2.1, ratioHi:2.5, need:"3,533～4,317 人", needHi:4317, sector:"s_ict",
+   note:"115-117年推估，每年平均新增需求 3,533～4,317 人，占該產業總就業人數 2.1～2.5%。另據同系列調查，73.8% 業者反映人才不足。", kw:["人工智慧", "AI", "智慧", "資料", "數據"]},
+  {id:"machine", name:"智慧機械產業", group:"eng", tier:'official', org:"經濟部產業發展署", period:"115-117年",
+   shortage:0, ratioLo:10.6, ratioHi:10.6, need:"12,300～13,600 人", needHi:13600, sector:"s_manu",
+   note:"115-117年推估，每年平均新增需求 12,300～13,600 人，占該產業總就業人數 10.6%。", kw:["機械", "機電", "自動化", "機器人", "製造"]},
+  {id:"chem", name:"化學材料產業", group:"eng", tier:'official', org:"經濟部產業發展署", period:"115-117年",
+   shortage:0, ratioLo:2.9, ratioHi:3.5, need:"1,623～1,983 人", needHi:1983, sector:"s_manu",
+   note:"115-117年推估，每年平均新增需求 1,623～1,983 人，占該產業總就業人數 2.9～3.5%。", kw:["化學", "材料", "化工"]},
+  {id:"wind", name:"離岸風電產業", group:"eng", tier:'official', org:"經濟部產業發展署", period:"115-117年",
+   shortage:0, ratioLo:4.7, ratioHi:5.9, need:"207～270 人", needHi:270, sector:"s_const",
+   note:"115-117年推估，每年平均新增需求 207～270 人，占該產業總就業人數 4.7～5.9%。", kw:["風電", "離岸", "綠能", "能源"]},
+  {id:"esco", name:"能源技術服務產業", group:"eng", tier:'official', org:"經濟部能源署", period:"115-117年",
+   shortage:0, ratioLo:9.6, ratioHi:10.7, need:"260～288 人", needHi:288, sector:"s_prof",
+   note:"115-117年推估，每年平均新增需求 260～288 人，占該產業總就業人數 9.6～10.7%。", kw:["能源", "節能", "技術服務", "碳"]},
+  {id:"recycle", name:"資源化產業－資源回收", group:"eng", tier:'official', org:"環境部", period:"115-117年",
+   shortage:0, ratioLo:9.3, ratioHi:9.9, need:"1,006～1,069 人", needHi:1069, sector:"s_water",
+   note:"115-117年推估，每年平均新增需求 1,006～1,069 人，占該產業總就業人數 9.3～9.9%。", kw:["資源", "回收", "循環", "環保"]},
+  {id:"air", name:"航空產業", group:"trans", tier:'official', org:"經濟部產業發展署", period:"114-116年",
+   shortage:0, ratioLo:1.7, ratioHi:2.1, need:"266～326 人", needHi:326, sector:"s_manu",
+   note:"114-116年推估，每年平均新增需求 266～326 人，占該產業總就業人數 1.7～2.1%。", kw:["航空", "飛機", "機務"]},
+  {id:"ship", name:"造船產業", group:"trans", tier:'official', org:"經濟部產業發展署", period:"114-116年",
+   shortage:0, ratioLo:3.0, ratioHi:3.6, need:"851～1,040 人", needHi:1040, sector:"s_manu",
+   note:"114-116年推估，每年平均新增需求 851～1,040 人，占該產業總就業人數 3.0～3.6%。", kw:["造船", "船舶", "海事"]},
+  {id:"retail", name:"零售業", group:"biz", tier:'official', org:"經濟部商業發展署", period:"115-117年",
+   shortage:34.6, ratioLo:2.5, ratioHi:3.1, need:"13,552～16,564 人", needHi:16564, sector:"s_trade",
+   note:"115-117年推估，每年平均新增需求 13,552～16,564 人，占該產業總就業人數 2.5～3.1%。另據同系列調查，34.6% 業者反映人才不足。", kw:["零售", "商務", "行銷", "流通", "電商"]},
+  {id:"bank", name:"銀行業", group:"biz", tier:'official', org:"金融監督管理委員會銀行局", period:"115-117年",
+   shortage:0, ratioLo:0.7, ratioHi:1.1, need:"1,187～1,982 人", needHi:1982, sector:"s_fin",
+   note:"115-117年推估，每年平均新增需求 1,187～1,982 人，占該產業總就業人數 0.7～1.1%。", kw:["金融", "銀行", "財務"]},
+  {id:"sec", name:"證券業", group:"biz", tier:'official', org:"金融監督管理委員會證券期貨局", period:"115-117年",
+   shortage:0, ratioLo:0.5, ratioHi:0.6, need:"188～241 人", needHi:241, sector:"s_fin",
+   note:"115-117年推估，每年平均新增需求 188～241 人，占該產業總就業人數 0.5～0.6%。", kw:["證券", "金融", "投資"]},
+  {id:"fund", name:"投信投顧業", group:"biz", tier:'official', org:"金融監督管理委員會", period:"115-117年",
+   shortage:0, ratioLo:1.3, ratioHi:4.4, need:"87～299 人", needHi:299, sector:"s_fin",
+   note:"115-117年推估，每年平均新增需求 87～299 人，占該產業總就業人數 1.3～4.4%。", kw:["投信", "投顧", "資產管理"]},
+  {id:"futures", name:"期貨業", group:"biz", tier:'official', org:"金融監督管理委員會", period:"115-117年",
+   shortage:0, ratioLo:0.5, ratioHi:1.0, need:"44～85 人", needHi:85, sector:"s_fin",
+   note:"115-117年推估，每年平均新增需求 44～85 人，占該產業總就業人數 0.5～1.0%。", kw:["期貨", "金融"]},
+  {id:"insur", name:"保險業", group:"biz", tier:'official', org:"金融監督管理委員會保險局", period:"115-117年",
+   shortage:0, ratioLo:2.3, ratioHi:2.8, need:"8,689～10,620 人", needHi:10620, sector:"s_fin",
+   note:"115-117年推估，每年平均新增需求 8,689～10,620 人，占該產業總就業人數 2.3～2.8%。", kw:["保險", "風險", "精算"]},
+  {id:"hotel", name:"旅宿業", group:"tour", tier:'official', org:"交通部觀光署", period:"114-116年",
+   shortage:0, ratioLo:14.2, ratioHi:16.8, need:"12,147～14,376 人", needHi:14376, sector:"s_hosp",
+   note:"114-116年推估，每年平均新增需求 12,147～14,376 人，占該產業總就業人數 14.2～16.8%。", kw:["旅宿", "旅館", "飯店", "觀光"]},
+  {id:"food", name:"餐飲業", group:"tour", tier:'official', org:"經濟部商業發展署", period:"114-116年",
+   shortage:0, ratioLo:2.3, ratioHi:2.8, need:"7,381～9,021 人", needHi:9021, sector:"s_hosp",
+   note:"114-116年推估，每年平均新增需求 7,381～9,021 人，占該產業總就業人數 2.3～2.8%。", kw:["餐飲", "廚藝", "烘焙", "食品"]},
+  {id:"themepark", name:"觀光遊樂業", group:"tour", tier:'official', org:"交通部觀光署", period:"114-116年",
+   shortage:0, ratioLo:9.9, ratioHi:11.5, need:"634～738 人", needHi:738, sector:"s_art",
+   note:"114-116年推估，每年平均新增需求 634～738 人，占該產業總就業人數 9.9～11.5%。", kw:["觀光", "遊樂", "休閒"]},
+  {id:"travel", name:"旅行業", group:"tour", tier:'official', org:"交通部觀光署", period:"114-116年",
+   shortage:0, ratioLo:4.7, ratioHi:5.8, need:"1,874～2,309 人", needHi:2309, sector:"s_support",
+   note:"114-116年推估，每年平均新增需求 1,874～2,309 人，占該產業總就業人數 4.7～5.8%。", kw:["旅行", "觀光", "旅遊"]},
+  {id:"health", name:"健康福祉產業", group:"med", tier:'official', org:"經濟部產業發展署", period:"115-117年",
+   shortage:0, ratioLo:1.9, ratioHi:2.1, need:"3,153～3,480 人", needHi:3480, sector:"s_med",
+   note:"115-117年推估，每年平均新增需求 3,153～3,480 人，占該產業總就業人數 1.9～2.1%。", kw:["健康", "福祉", "高齡", "照護"]},
+  {id:"phealth", name:"精準健康產業", group:"med", tier:'official', org:"國家科學及技術委員會", period:"114-116年",
+   shortage:0, ratioLo:3.7, ratioHi:4.1, need:"702～776 人", needHi:776, sector:"s_med",
+   note:"114-116年推估，每年平均新增需求 702～776 人，占該產業總就業人數 3.7～4.1%。", kw:["精準健康", "生醫", "醫療", "檢測"]},
+  {id:"design", name:"設計服務產業", group:"design", tier:'official', org:"經濟部產業發展署", period:"114-116年",
+   shortage:34.2, ratioLo:4.2, ratioHi:4.3, need:"870～957 人", needHi:957, sector:"s_prof",
+   note:"114-116年推估，每年平均新增需求 870～957 人，占該產業總就業人數 4.2～4.3%。另據同系列調查，34.2% 業者反映人才不足。", kw:["設計", "視覺", "傳達", "媒體", "產品"]},
+  {id:"textile", name:"紡織產業", group:"design", tier:'official', org:"經濟部產業發展署", period:"114-116年",
+   shortage:0, ratioLo:0.2, ratioHi:0.2, need:"229～239 人", needHi:239, sector:"s_manu",
+   note:"114-116年推估，每年平均新增需求 229～239 人，占該產業總就業人數 0.2%。", kw:["紡織", "服飾", "時尚"]},
+  {id:"paper", name:"造紙產業", group:"design", tier:'official', org:"經濟部產業發展署", period:"114-116年",
+   shortage:0, ratioLo:0.5, ratioHi:0.5, need:"101～109 人", needHi:109, sector:"s_manu",
+   note:"114-116年推估，每年平均新增需求 101～109 人，占該產業總就業人數 0.5%。", kw:["造紙", "紙業", "包裝"]},
+  {id:"agri1", name:"循環農業－畜牧糞尿水施灌", group:"agri", tier:'official', org:"農業部", period:"114-116年",
+   shortage:0, ratioLo:0, ratioHi:6.6, need:"0～538 人", needHi:538, sector:null,
+   note:"114-116年推估，每年平均新增需求 0～538 人，占該產業總就業人數 0～6.6%。", kw:["農業", "畜牧", "循環"]},
+  {id:"agri2", name:"農事服務產業", group:"agri", tier:'official', org:"農業部", period:"115-117年",
+   shortage:0, ratioLo:-0.5, ratioHi:16.7, need:"-17～854 人", needHi:854, sector:null,
+   note:"115-117年推估，每年平均新增需求 -17～854 人，占該產業總就業人數 -0.5～16.7%。", kw:["農業", "農事", "農機"]},
+
+  // ===== 第二層：勞動部職位空缺概況調查－行業大類（涵蓋全部工業及服務業） =====
+  {id:"s_mine", name:"礦業及土石採取業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"22 個職缺", vac:22, rate:0.7, mon:7.8, sector:"s_mine",
+   note:"115年6月底職缺 22 個、職缺率 0.7%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 7.8 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["礦業", "土石"]},
+  {id:"s_manu", name:"製造業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"110,677 個職缺", vac:110677, rate:3.7, mon:2.9, sector:"s_manu",
+   note:"115年6月底職缺 110,677 個、職缺率 3.7%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.9 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["製造", "生產", "工業"]},
+  {id:"s_power", name:"電力及燃氣供應業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"1,650 個職缺", vac:1650, rate:4.2, mon:5.4, sector:"s_power",
+   note:"115年6月底職缺 1,650 個、職缺率 4.2%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 5.4 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["電力", "燃氣", "能源"]},
+  {id:"s_water", name:"用水供應及污染整治業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"1,435 個職缺", vac:1435, rate:3.6, mon:4.6, sector:"s_water",
+   note:"115年6月底職缺 1,435 個、職缺率 3.6%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 4.6 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["水", "污染", "環境", "環保"]},
+  {id:"s_const", name:"營建工程業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"17,944 個職缺", vac:17944, rate:3.4, mon:4.0, sector:"s_const",
+   note:"115年6月底職缺 17,944 個、職缺率 3.4%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 4.0 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["營建", "建築", "土木", "施工", "防災", "結構"]},
+  {id:"s_trade", name:"批發及零售業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"47,513 個職缺", vac:47513, rate:2.7, mon:3.1, sector:"s_trade",
+   note:"115年6月底職缺 47,513 個、職缺率 2.7%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 3.1 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["批發", "零售", "商務", "流通"]},
+  {id:"s_trans", name:"運輸及倉儲業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"9,390 個職缺", vac:9390, rate:3.1, mon:3.1, sector:"s_trans",
+   note:"115年6月底職缺 9,390 個、職缺率 3.1%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 3.1 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["運輸", "倉儲", "物流"]},
+  {id:"s_hosp", name:"住宿及餐飲業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"26,580 個職缺", vac:26580, rate:4.5, mon:3.2, sector:"s_hosp",
+   note:"115年6月底職缺 26,580 個、職缺率 4.5%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 3.2 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["住宿", "餐飲", "旅館", "餐旅"]},
+  {id:"s_ict", name:"出版影音及資通訊業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"8,702 個職缺", vac:8702, rate:3.2, mon:2.8, sector:"s_ict",
+   note:"115年6月底職缺 8,702 個、職缺率 3.2%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.8 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["資通訊", "出版", "影音", "傳播", "媒體"]},
+  {id:"s_fin", name:"金融及保險業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"12,999 個職缺", vac:12999, rate:3.0, mon:2.8, sector:"s_fin",
+   note:"115年6月底職缺 12,999 個、職缺率 3.0%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.8 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["金融", "保險", "財務", "財金"]},
+  {id:"s_estate", name:"不動產業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"3,079 個職缺", vac:3079, rate:2.3, mon:2.6, sector:"s_estate",
+   note:"115年6月底職缺 3,079 個、職缺率 2.3%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.6 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["不動產", "房地產", "土地"]},
+  {id:"s_prof", name:"專業、科學及技術服務業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"10,227 個職缺", vac:10227, rate:2.9, mon:3.2, sector:"s_prof",
+   note:"115年6月底職缺 10,227 個、職缺率 2.9%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 3.2 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["專業", "科學", "技術服務", "顧問", "設計"]},
+  {id:"s_support", name:"支援服務業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"15,549 個職缺", vac:15549, rate:3.3, mon:2.0, sector:"s_support",
+   note:"115年6月底職缺 15,549 個、職缺率 3.3%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.0 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["支援服務", "人力", "租賃"]},
+  {id:"s_edu", name:"教育業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"3,469 個職缺", vac:3469, rate:2.1, mon:2.3, sector:"s_edu",
+   note:"115年6月底職缺 3,469 個、職缺率 2.1%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.3 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["教育", "教學", "補習"]},
+  {id:"s_med", name:"醫療保健及社會工作服務業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"19,164 個職缺", vac:19164, rate:3.5, mon:4.6, sector:"s_med",
+   note:"115年6月底職缺 19,164 個、職缺率 3.5%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 4.6 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["醫療", "保健", "社會工作", "照顧", "長照"]},
+  {id:"s_art", name:"藝術、娛樂及休閒服務業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"3,464 個職缺", vac:3464, rate:4.1, mon:3.1, sector:"s_art",
+   note:"115年6月底職缺 3,464 個、職缺率 4.1%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 3.1 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["藝術", "娛樂", "休閒", "展演"]},
+  {id:"s_other", name:"其他服務業", group:'sector', tier:'sector', org:'勞動部', period:'115年6月底',
+   shortage:0, ratioLo:0, ratioHi:0, need:"4,279 個職缺", vac:4279, rate:3.6, mon:2.8, sector:"s_other",
+   note:"115年6月底職缺 4,279 個、職缺率 3.6%（工業及服務業整體 3.3%）、全時職缺平均對外招募時間 2.8 個月（整體 3.1 個月）。此為職缺壓力指標，與「人才缺口」不同義。", kw:["服務", "美容", "維修"]},
+
+  // ===== 第三層：無專屬官方供需調查之替代指標 =====
+  {id:'care', name:'長期照顧服務', group:'proxy', tier:'proxy', org:'衛生福利部等', period:'115年',
+   shortage:87.5, ratioLo:0, ratioHi:0, need:'2026 年人力缺口推估 17,969 人', sector:'s_med',
+   note:'87.5% 機構長期人力不足。惟缺口集中於第一線照顧服務員（占 60.8%），該職類任職 3 年以上僅 24.7%，非高教學歷人力之主要去向；可由高教填補者為督導、個案管理、照護科技與機構營運職務。非國發會重點產業調查項目。', kw:['照顧','長照','健康','福祉','高齡']},
+  {id:'green', name:'淨零永續與碳管理（跨產業衍生需求）', group:'proxy', tier:'proxy', org:'—', period:'—',
+   shortage:0, ratioLo:0, ratioHi:0, need:'無單一官方推估數值', sector:null,
+   note:'尚無專屬之重點產業人才供需調查項目，須以附掛於營建工程、能源技術服務、資源化產業等調查之方式舉證。若以此為主訴求，計畫書須自行建立需求佐證，不可逕稱缺口。', kw:['永續','淨零','碳','綠建築','能源','循環']}
 ];
+
+// 勞動部行業大類對照表（115年6月底）：職缺數、職缺率(%)、全時職缺平均對外招募時間(月)
+const SECTORS = {
+  s_mine:{n:"礦業及土石採取業", v:22, r:0.7, m:7.8},
+  s_manu:{n:"製造業", v:110677, r:3.7, m:2.9},
+  s_power:{n:"電力及燃氣供應業", v:1650, r:4.2, m:5.4},
+  s_water:{n:"用水供應及污染整治業", v:1435, r:3.6, m:4.6},
+  s_const:{n:"營建工程業", v:17944, r:3.4, m:4.0},
+  s_trade:{n:"批發及零售業", v:47513, r:2.7, m:3.1},
+  s_trans:{n:"運輸及倉儲業", v:9390, r:3.1, m:3.1},
+  s_hosp:{n:"住宿及餐飲業", v:26580, r:4.5, m:3.2},
+  s_ict:{n:"出版影音及資通訊業", v:8702, r:3.2, m:2.8},
+  s_fin:{n:"金融及保險業", v:12999, r:3.0, m:2.8},
+  s_estate:{n:"不動產業", v:3079, r:2.3, m:2.6},
+  s_prof:{n:"專業、科學及技術服務業", v:10227, r:2.9, m:3.2},
+  s_support:{n:"支援服務業", v:15549, r:3.3, m:2.0},
+  s_edu:{n:"教育業", v:3469, r:2.1, m:2.3},
+  s_med:{n:"醫療保健及社會工作服務業", v:19164, r:3.5, m:4.6},
+  s_art:{n:"藝術、娛樂及休閒服務業", v:3464, r:4.1, m:3.1},
+  s_other:{n:"其他服務業", v:4279, r:3.6, m:2.8},
+  _all:{n:'工業及服務業整體', v:296143, r:3.3, m:3.1}
+};
+const INDGROUPS = {"ict": "資通訊與電子", "eng": "機械、材料與能源", "trans": "運輸與載具", "biz": "商業與金融", "tour": "觀光餐旅", "med": "醫療健康與福祉", "design": "設計、紡織與造紙", "agri": "農業"};
 
 // 職類 AI 風險分級：score 1(高風險) ~ 4(成長型)
 const JOBS = [
@@ -614,6 +751,32 @@ const FIELDS = [
 ];
 
 function pickedInds(){ return [...document.querySelectorAll('.ind')].filter(c=>c.checked).map(c=>INDUSTRIES.find(i=>i.id===c.value)); }
+
+/* 單一產業項目的構面一得分。三成分：人才不足比例(12)、需求強度(8)、招募困難度(5)。
+   無人才不足比例者，以其餘兩項按比例折算為 25 分制，再乘證據係數，避免因調查未提供該數值而被計 0 分。 */
+function indScore(i){
+  const cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+  const S = i.sector ? SECTORS[i.sector] : null;
+  const mon = S ? S.m : SECTORS._all.m;
+  const monSrc = S ? (i.tier==='sector' ? '本行業' : `對應行業「${S.n}」`) : '該產業無對應行業大類，以工業及服務業整體';
+  const c = cl((mon-2.0)/2.6*5, 0, 5);
+  let a=0, b=0, hasA=false, ev, small=false, mid=null;
+  if(i.tier==='sector'){
+    b = cl((i.rate-2.0)/2.5*8, 0, 8);
+    ev = 0.80;
+    // 職缺數過少時，平均招募時間易受個別事件左右，證據力折減
+    if(i.vac<1000){ small=true; ev*=0.70; }
+  }else{
+    // 需求強度取推估區間的中點，不取上限：上限為樂觀情境，單取上限會系統性高估
+    mid = (i.ratioLo+i.ratioHi)/2;
+    b = cl((mid-0.5)/9.5*8, 0, 8);
+    if(i.shortage>0){ a = Math.min(12, i.shortage/70*12); hasA=true; }
+    ev = i.tier==='proxy' ? 0.80 : (hasA ? 1.00 : 0.95);
+  }
+  const raw13 = b+c;
+  const raw = hasA ? (a+b+c) : raw13/13*25;
+  return {v: raw*ev, a, b, c, hasA, ev, mon, monSrc, raw, raw13, small, mid};
+}
 
 function suggestField(){
   const ids = pickedInds().map(i=>i.id);
@@ -800,13 +963,6 @@ function compStats(){
 }
 
 /* ===== 第 2 節：需求佐證明細，依第 1、2 節自動產生 ===== */
-const VACANCY = {
-  construct:{ind:'營建工程業', n:'17,944 個', rate:'3.4%', mon:'4.0 個月'},
-  care:     {ind:'醫療保健及社會工作服務業', n:'—', rate:'—', mon:'4.6 個月（主要行業最長）'},
-  ic:       {ind:'製造業', n:'約 111,000 個', rate:'—', mon:'2.9 個月'},
-  retail:   {ind:'批發及零售業', n:'約 48,000 個', rate:'—', mon:'—'},
-  travel:   {ind:'住宿及餐飲業', n:'約 27,000 個', rate:'—', mon:'—'}
-};
 const CLAIM = {
   ai:{ok:['可直接引用「114 年有 73.8% 業者表示人才不足、僅 2.4% 認為供給充裕」作為缺口佐證。',
           '可引用「每年平均新增需求占總就業人數比 20.3～22.8%」，此比例為所列產業中最高者，顯示需求迫切程度。',
@@ -824,7 +980,7 @@ const CLAIM = {
           '招募困難者為設計總監與資深工業設計師，屬資深職缺，與新鮮人供給無直接關聯。']},
   travel:{ok:['可引用「每年平均新增需求 1,874～2,309 人，新增供給約 1,079 人」，供給面確有缺口。'],
       no:['整體規模不大，不宜作為單一新設系所的主要需求基礎。']},
-  construct:{ok:['可引用勞動部 115 年 6 月底職缺資料：營建工程業職缺 17,944 個、職缺率 3.4%，高於工業及服務業整體的 3.3%。',
+  s_const:{ok:['可引用勞動部 115 年 6 月底職缺資料：營建工程業職缺 17,944 個、職缺率 3.4%，高於工業及服務業整體的 3.3%。',
           '可引用全時職缺平均對外招募時間 4.0 個月，在主要行業中僅次於醫療保健及社會工作服務業的 4.6 個月，屬招募困難度高之行業。',
           '可引用營建工程業全時職缺占比達 99% 以上，屬正職需求而非彈性工時需求，與四技畢業生的就業型態相符。'],
       no:['此項非國家發展委員會重點產業人才供需調查項目，舉證力較弱，計畫書宜同時檢附企業訪談或實習合作名單補強。']},
@@ -836,6 +992,32 @@ const CLAIM = {
       no:['目前無專屬之重點產業人才供需調查項目，不可逕稱缺口。',
           '計畫書須自行建立需求佐證，例如碳盤查查證機構家數、法規義務對象家數、企業訪談紀錄，或附掛於營建工程、能源技術服務產業之調查結果提出。']}
 };
+
+/* 未手工撰寫 CLAIM 者，依該項實際數值自動生成可引用與不可主張的內容 */
+function claimFor(i){
+  if(CLAIM[i.id]) return CLAIM[i.id];
+  const S = i.sector ? SECTORS[i.sector] : null;
+  if(i.tier==='sector'){
+    const hiR = i.rate>3.3, hiM = i.mon>3.1;
+    return {ok:[
+      `可引用勞動部 115 年 6 月底職缺資料：${i.name}職缺 ${i.vac.toLocaleString()} 個、職缺率 ${i.rate.toFixed(1)}%，${hiR?'高於':'低於'}工業及服務業整體的 3.3%。`,
+      `可引用全時職缺平均對外招募時間 ${i.mon} 個月，${hiM?'高於':'低於'}整體平均的 3.1 個月。`,
+      '此調查每季辦理，涵蓋全部工業及服務業，可作為非重點產業領域的官方需求佐證。'],
+      no:[
+      '不可將職缺數等同於人才缺口。勞動部明示職缺是經濟運行的常態現象，與「勞動力短缺」定義不同。',
+      hiR?'職缺率偏高亦可能源於人員流動率高而非人力不足，計畫書宜併附該行業的進、退率說明。'
+         :`職缺率 ${i.rate.toFixed(1)}% 低於整體平均，不足以支撐「人力需求強勁」之論述。`,
+      '本層資料無未來三年的供需推估，計畫書須另以區域廠商家數、從業人數或實習合作名單建立在地需求佐證。']};
+  }
+  const ok=[`可引用「${i.period}每年平均新增需求 ${i.need}」作為市場規模說明，辦理機關為${i.org}。`];
+  if(i.ratioHi>0) ok.push(`可引用「每年平均新增需求占該產業總就業人數 ${i.ratioLo===i.ratioHi?i.ratioHi+'%':i.ratioLo+'～'+i.ratioHi+'%'}」作為需求強度說明。`);
+  if(S) ok.push(`可併引勞動部 115 年 6 月底對應行業「${S.n}」之職缺 ${S.v.toLocaleString()} 個、職缺率 ${S.r.toFixed(1)}%、平均招募 ${S.m} 個月，補強當期人力緊俏程度。`);
+  const no=[];
+  if(i.ratioLo!==i.ratioHi) no.push('不可只引用推估區間的上限。該區間為保守至樂觀三種景氣情境，審查時引用上限而不揭露下限易被質疑。');
+  if(!(i.shortage>0)) no.push('本調查摘錄未提供「業者反映人才不足比例」，不可逕稱「業者普遍反映人才不足」。');
+  no.push('不可將新增需求推估直接視為確定職缺數。國發會報告明示此為需求的可能趨勢，不宜與供給相減當作人才缺口。');
+  return {ok,no};
+}
 
 function buildEvidence(){
   const box = document.getElementById('evidenceBox');
@@ -856,17 +1038,17 @@ function buildEvidence(){
   let html = `<div class="flag b">以下明細依第 1 節設定自動產生：<b>${utTxt}｜${colTxt}｜${camTxt}｜擬招 ${quota} 人</b>。切換第 1、2 節的選項會即時更新。</div>`;
 
   inds.forEach(i=>{
-    const v = VACANCY[i.id];
-    const c = CLAIM[i.id] || {ok:[],no:[]};
+    const v = i.sector ? SECTORS[i.sector] : null;
+    const c = claimFor(i);
     html += `<details open><summary>${i.name}</summary><div>
       <table>
         <tr><th style="width:30%;">項目</th><th>內容</th></tr>
-        <tr><td>調查名稱與期間</td><td>${i.tier==='official'?'重點產業人才供需調查及推估':'替代指標（非國發會重點產業調查項目）'}　${i.period}</td></tr>
+        <tr><td>調查名稱與期間</td><td>${i.tier==='official'?'國家發展委員會　重點產業人才供需調查及推估':(i.tier==='sector'?'勞動部　職位空缺概況調查（行業大類）':'替代指標（非國發會重點產業調查項目）')}　${i.period}</td></tr>
         <tr><td>辦理機關</td><td>${i.org}</td></tr>
-        <tr><td>業者反映人才不足</td><td>${i.shortage>0?i.shortage+'%'+(i.tier==='proxy'?'（替代指標，計分時乘 0.8 折減）':''):'調查未提供此數值'}</td></tr>
-        <tr><td>每年平均新增需求</td><td>${i.need}</td></tr>
-        <tr><td>占總就業人數比</td><td>${i.ratioHi>0?i.ratioLo+'～'+i.ratioHi+'%':'調查未提供此數值'}</td></tr>
-        ${v?`<tr><td>勞動部職缺對照<br><span style="font-weight:400;color:#44524C;">115年6月底</span></td><td>${v.ind}：職缺數 ${v.n}，職缺率 ${v.rate}，全時職缺平均招募時間 ${v.mon}</td></tr>`:''}
+        <tr><td>業者反映人才不足</td><td>${i.shortage>0?i.shortage+'%'+(i.tier==='proxy'?'（替代指標，計分時乘 0.8 折減）':''):'本調查摘錄未提供此數值'}</td></tr>
+        <tr><td>${i.tier==='sector'?'職缺數（115年6月底）':'每年平均新增需求'}</td><td>${i.need}</td></tr>
+        <tr><td>${i.tier==='sector'?'職缺率':'占總就業人數比'}</td><td>${i.tier==='sector'?i.rate.toFixed(1)+'%（整體 3.3%）':(i.ratioHi>0?i.ratioLo+'～'+i.ratioHi+'%':'本調查摘錄未提供此數值')}</td></tr>
+        ${v?`<tr><td>勞動部行業別對照<br><span style="font-weight:400;color:#44524C;">115年6月底</span></td><td>${v.n}：職缺數 ${v.v.toLocaleString()} 個，職缺率 ${v.r.toFixed(1)}%，全時職缺平均對外招募時間 ${v.m} 個月（整體為 296,143 個、3.3%、3.1 個月）</td></tr>`:''}
       </table>
       <p style="margin:10px 0 4px;font-weight:600;color:#1F4E3D;">計畫書可引用</p>
       <ul style="margin:0;padding-left:19px;">${c.ok.map(x=>`<li>${x}</li>`).join('')||'<li>此項無可直接引用之官方數值。</li>'}</ul>
@@ -938,19 +1120,45 @@ function buildJobAdvice(apply){
 function el(h){const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;}
 
 const indBox=document.getElementById('indBox');
-INDUSTRIES.forEach(i=>{
+const GRPORDER=['ict','eng','trans','biz','tour','med','design','agri'];
+function indTags(i){
   let m='';
   if(i.shortage>0) m+=`<span class="tag ${i.shortage>=60?'r':(i.shortage>=50?'y':'g')}">業者反映人才不足 ${i.shortage}%</span>`;
-  if(i.ratioHi>0) m+=`<span class="tag b">新增需求占就業人數 ${i.ratioLo}～${i.ratioHi}%</span>`;
-  if(i.recruit!==null) m+=`<span class="tag ${i.recruit>=4?'r':'y'}">平均招募 ${i.recruit} 個月</span>`;
+  if(i.tier==='sector'){
+    m+=`<span class="tag ${i.rate>=3.6?'r':(i.rate>=3.3?'y':'')}">職缺率 ${i.rate.toFixed(1)}%</span>`;
+    m+=`<span class="tag ${i.mon>=4?'r':(i.mon>=3.2?'y':'')}">平均招募 ${i.mon} 個月</span>`;
+  }else{
+    if(i.ratioHi>0) m+=`<span class="tag b">新增需求占就業人數 ${i.ratioLo===i.ratioHi?i.ratioHi:i.ratioLo+'～'+i.ratioHi}%</span>`;
+    const s=i.sector?SECTORS[i.sector]:null;
+    if(s) m+=`<span class="tag ${s.m>=4?'r':(s.m>=3.2?'y':'')}">對應行業平均招募 ${s.m} 個月</span>`;
+  }
   m+=`<span class="tag">${i.period}｜${i.org}</span>`;
-  m+= i.tier==='official'
-      ? `<span class="tag g">國發會供需調查（舉證力強）</span>`
-      : `<span class="tag y">替代指標（舉證力較弱，計分乘 0.8）</span>`;
-  indBox.appendChild(el(`<label class="opt"><input type="checkbox" class="ind" value="${i.id}">
-    <span class="t"><b>${i.name}</b><small>每年平均新增需求：${i.need}</small>
-    <small>${i.note}</small><div>${m}</div></span></label>`));
+  m+= i.tier==='official' ? `<span class="tag g">國發會供需調查（證據係數 ${i.shortage>0?'1.00':'0.95'}）</span>`
+    : (i.tier==='sector' ? `<span class="tag y">勞動部行業別（證據係數 0.80）</span>`
+                         : `<span class="tag y">替代指標（證據係數 0.80）</span>`);
+  return m;
+}
+function indLabel(i){
+  return `<label class="opt"><input type="checkbox" class="ind" value="${i.id}">
+    <span class="t"><b>${i.name}</b><small>${i.tier==='sector'?'115年6月底職缺：'+i.need:'每年平均新增需求：'+i.need}</small>
+    <small>${i.note}</small><div>${indTags(i)}</div></span></label>`;
+}
+function lvHead(t,s){ return el(`<div style="margin:16px 0 8px;padding:8px 12px;background:#E8F0EC;border-left:5px solid var(--primary);border-radius:0 6px 6px 0;">
+  <b style="color:#163A2D;font-size:15px;">${t}</b><div style="font-size:13px;color:#44524C;margin-top:2px;">${s}</div></div>`); }
+indBox.appendChild(lvHead('第一層　國家發展委員會「重點產業人才供需調查及推估」',
+  '涵蓋 115-117 年（114年辦理）17 項與 114-116 年（113年辦理）20 項之聯集，共 27 項。此層為計畫書送審時舉證力最強者，惟僅涵蓋政策選定之重點產業。'));
+GRPORDER.forEach(g=>{
+  const list=INDUSTRIES.filter(i=>i.group===g);
+  if(!list.length) return;
+  indBox.appendChild(el(`<div style="font-weight:600;color:#1F4E3D;margin:12px 0 5px;font-size:14.5px;">${INDGROUPS[g]}</div>`));
+  list.forEach(i=>indBox.appendChild(el(indLabel(i))));
 });
+indBox.appendChild(lvHead('第二層　勞動部「職位空缺概況調查」行業大類（115年6月底）',
+  '涵蓋全部工業及服務業 17 個行業大類，非重點產業之系所可由此舉證。此層衡量的是職缺壓力（職缺率、招募時間），與「人才缺口」不同義，故計分乘 0.80 之證據折減。農林漁牧業及公共行政不在本調查範圍。'));
+INDUSTRIES.filter(i=>i.tier==='sector').forEach(i=>indBox.appendChild(el(indLabel(i))));
+indBox.appendChild(lvHead('第三層　無專屬官方供需調查之替代指標',
+  '此層無專屬調查，計畫書須自行建立需求佐證。'));
+INDUSTRIES.filter(i=>i.tier==='proxy').forEach(i=>indBox.appendChild(el(indLabel(i))));
 
 const jobBox=document.getElementById('jobBox');
 jobBox.appendChild(el('<div class="grid g2" id="jobGrid"></div>'));
@@ -1048,27 +1256,33 @@ function evaluate(){
   if(inds.length===0){
     s1=0; s1note.push('未勾選任何對接產業，無法舉證人力需求，計 0 分。');
   }else{
-    // 人才不足訊號(12) + 需求占就業人數比(8) + 招募困難度(5)，各取所選產業之最大值
-    let shortMax=0, shortSrc='', ratioMax=0, recMax=0, recSrc='';
-    inds.forEach(i=>{
-      const eff = i.tier==='proxy' ? i.shortage*0.8 : i.shortage;   // 替代指標打 8 折
-      if(eff>shortMax){shortMax=eff;shortSrc=i.name+(i.tier==='proxy'?'（替代指標，原值 '+i.shortage+'%，乘以 0.8 之證據折減）':'（官方供需調查，'+i.shortage+'%）');}
-      ratioMax=Math.max(ratioMax,i.ratioHi);
-      const r = i.recruit===null ? 3.1 : i.recruit;
-      if(r>recMax){recMax=r;recSrc=i.name+(i.recruit===null?'（該產業無行業別招募時間資料，以整體平均 3.1 個月計）':'（'+i.recruit+' 個月）');}
-    });
-    const a=Math.min(12, shortMax/70*12);
-    const b=Math.min(8, ratioMax/20*8);
-    const c=Math.max(0, Math.min(5, (recMax-2.5)/2.1*5));
-    s1=a+b+c;
-    s1note.push(`人才不足訊號：最高者為 ${shortSrc}，折算後 ${shortMax.toFixed(1)}%，得 ${a.toFixed(1)}／12 分（以 70% 為滿分基準）。`);
-    s1note.push(`新增需求占總就業人數比：最高 ${ratioMax}%，得 ${b.toFixed(1)}／8 分（以 20% 為滿分基準）。僅國發會供需調查之產業有此數值。`);
-    s1note.push(`招募困難度：最高者為 ${recSrc}，得 ${c.toFixed(1)}／5 分（以 2.5 個月為零分、4.6 個月為滿分，4.6 個月係主要行業中最長者）。`);
+    // 每項獨立計分後取最高者。三成分：人才不足比例(12)、需求強度(8)、招募困難度(5)
+    // 無人才不足比例者，以其餘兩項按比例折算為 25 分制，再乘證據係數
+    const best = inds.map(i=>({i, r:indScore(i)})).sort((x,y)=>y.r.v-x.r.v)[0];
+    const B=best.r, bi=best.i;
+    s1=B.v;
+    if(inds.length>1)
+      s1note.push(`勾選 ${inds.length} 項，各項獨立計分後取最高者：${bi.name}（${B.v.toFixed(1)} 分）。其餘各項得分：${inds.filter(i=>i!==bi).map(i=>i.name+' '+indScore(i).v.toFixed(1)).join('、')}。`);
+    else s1note.push(`勾選 1 項：${bi.name}。`);
+    if(B.hasA)
+      s1note.push(`人才不足比例：${bi.shortage}%，得 ${B.a.toFixed(1)}／12 分（以 70% 為滿分基準）。`);
+    s1note.push(bi.tier==='sector'
+      ? `需求強度：${bi.name}職缺率 ${bi.rate}%，得 ${B.b.toFixed(1)}／8 分（以 2.0% 為零分、4.5% 為滿分；工業及服務業整體為 3.3%）。`
+      : `需求強度：每年平均新增需求占該產業總就業人數 ${bi.ratioLo===bi.ratioHi?bi.ratioHi+'%':bi.ratioLo+'～'+bi.ratioHi+'%（取中點 '+B.mid.toFixed(1)+'%）'}，得 ${B.b.toFixed(1)}／8 分（以 0.5% 為零分、10% 為滿分）。推估區間為保守至樂觀情境，取中點計分以免系統性高估。`);
+    s1note.push(`招募困難度：${B.monSrc}平均對外招募 ${B.mon} 個月，得 ${B.c.toFixed(1)}／5 分（以 2.0 個月為零分、4.6 個月為滿分，4.6 個月為行業大類中最長者）。`);
+    if(!B.hasA && bi.tier!=='sector')
+      s1note.push(`${bi.name}之調查摘錄未提供業者反映人才不足比例，故不以 0 分計，改以需求強度與招募困難度兩項（合計 ${B.raw13.toFixed(1)}／13）按比例折算為 25 分制得 ${(B.raw13/13*25).toFixed(1)} 分。`);
+    if(bi.tier==='sector')
+      s1note.push(`行業大類資料以職缺率與招募時間兩項（合計 ${B.raw13.toFixed(1)}／13）折算為 25 分制得 ${(B.raw13/13*25).toFixed(1)} 分。`);
+    s1note.push(`證據係數 ${B.ev.toFixed(2)}（國發會重點產業調查且有不足比例 1.00、國發會調查但無不足比例 0.95、勞動部行業別或替代指標 0.80），折算後 ${s1.toFixed(1)}／25 分。`);
     if(val('unitType')==='masterPT'){
       s1note.push('註：本案為碩士在職專班，但上列各項調查衡量的是「企業新增人力需求」，也就是要再聘多少人；在職專班的需求則是「既有從業人員的進修需求」，兩者並非同一件事。本構面對在職專班屬系統性低估。');
       flags.push({c:'b',t:'構面一的計分基礎是重點產業人才供需調查，該調查衡量企業要新聘多少人，與碩士在職專班所對應的在職者進修需求不是同一回事，因此本構面對本案屬系統性低估，分數偏低不等於需求不存在。計畫書的需求佐證應改以下列資料為主：來源班別歷年報考人數與錄取人數、報考者的在職比例與服務單位分布、鄰近區域該產業的從業人數規模、產學合作企業的在職進修意向調查。重點產業人才供需調查可作為產業前景的旁證，但不應作為主要論據。'});
     }
-    if(inds.some(i=>i.tier==='proxy')) s1note.push('註：標示「替代指標」之項目非國發會重點產業人才供需調查項目，係依勞動部職缺統計或人力銀行調查研判，於計畫書送審時舉證力較弱，故乘以 0.8 之折減係數。');
+    if(B.small) flags.push({c:'y',t:`${bi.name}於 115 年 6 月底全國職缺僅 ${bi.vac} 個，樣本過小，其平均招募時間易受個別事件左右，不宜作為需求強度的主要論據，本系統已對該項乘 0.70 之額外折減。`});
+    inds.filter(i=>i.tier!=='sector'&&i.ratioLo<=0).forEach(i=>flags.push({c:'y',t:`${i.name}的每年平均新增需求推估區間為 ${i.need}、占比 ${i.ratioLo}～${i.ratioHi}%，下限為零或負值，代表保守情境下該產業未必有淨增人力需求。計畫書引用時須同時揭露下限，不可只引用上限。`}));
+    if(inds.some(i=>i.tier==='sector')) s1note.push('註：勞動部行業大類資料衡量的是職缺壓力（企業當下有多少職位待補），與國發會調查衡量的「未來三年人才供需缺口」不同義。以此舉證時，計畫書應併附該行業在本校所在區域的廠商家數、從業人數或實習合作名單補強。');
+    if(inds.some(i=>i.tier==='proxy')) s1note.push('註：標示「替代指標」之項目非國發會重點產業人才供需調查項目，於計畫書送審時舉證力較弱，故乘 0.80 之證據係數。');
     inds.forEach(i=>{
       if(i.id==='design') flags.push({c:'y',t:`設計服務產業的官方調查明言「尚無明顯人才缺口存在」（55.7% 業者認為供需平衡），且招募困難者為設計總監與資深工業設計師等資深職缺。以此產業作為本案的主要需求佐證，於教育部審查階段難以成立。`});
       if(i.id==='retail') flags.push({c:'y',t:`零售業推估每年平均新增供給 15,550 人，與新增需求 13,552～16,564 人區間重疊，屬供需接近均衡，不足以支撐「人力極度不足」之論述。`});
@@ -1529,6 +1743,27 @@ su.addEventListener('change',refreshAuto);
 applyCaseSpec();
 document.getElementById('quota').addEventListener('input',buildEvidence);
 document.querySelectorAll('.ind').forEach(c=>c.addEventListener('change',refreshAuto));
+const INDSUGGEST={
+  design:['s_const','design','green','s_estate','machine'],
+  mgmt:['retail','s_trade','s_fin','hotel','food'],
+  info:['ai','comm','s_ict','ic'],
+  cross:['ai','s_prof','green']
+};
+document.getElementById('suggestInds').addEventListener('click',()=>{
+  const ids=INDSUGGEST[val('college')]||[];
+  document.querySelectorAll('.ind').forEach(c=>{
+    const w=ids.includes(c.value);
+    if(w!==c.checked){ c.checked=w; }
+    c.closest('.opt').classList.toggle('on',c.checked);
+  });
+  refreshAuto();
+  const first=[...document.querySelectorAll('.ind')].find(c=>c.checked);
+  if(first&&first.closest('.opt').scrollIntoView) first.closest('.opt').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('clearInds').addEventListener('click',()=>{
+  document.querySelectorAll('.ind').forEach(c=>{c.checked=false;c.closest('.opt').classList.remove('on');});
+  refreshAuto();
+});
 document.getElementById('lvAll').addEventListener('click',()=>{ lsTouched=true; setLevels(LEVELS.map(l=>l.id)); if(COMP.length) buildComp(); });
 document.getElementById('lvNone').addEventListener('click',()=>{ lsTouched=true; setLevels([]); if(COMP.length) buildComp(); });
 document.getElementById('lvSuggest').addEventListener('click',()=>{ lsTouched=false; setLevels(suggestLevel()); if(COMP.length) buildComp(); });
@@ -1552,7 +1787,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{ if(COMP.length=
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
-const SYSVER='Ver.1', SYSVER_FILE='Ver01';
+const SYSVER='Ver.2', SYSVER_FILE='Ver02';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
