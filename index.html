@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計（17 行業大類）、國發會重點產業人才供需推估（27 項產業）、教育部學生數預測與校務資訊公開平臺資料為判準</div>
-  <div class="ver">Ver.4　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.5　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -385,7 +385,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <section class="card">
     <h2><span class="no">10</span>計畫書初稿產出</h2>
     <div class="body">
-      <p class="hint">依第 1 至 6 節之輸入與第 7 節之評估結果，自動產生《碩士班院所系科學位學程「增設」計畫書（表1）》初稿，格式比照教育部表件。內容涵蓋前面幾頁表格、目錄，以及第一章設立理由至第四章人力需求評估；第五章以後依表件保留標題並預留空白。</p>
+      <p class="hint">依第 1 至 6 節之輸入與第 7 節之評估結果，自動產生《碩士班院所系科學位學程「增設」計畫書（表1）》初稿，格式比照教育部表件：A4 橫向、上下左右邊界 2 公分、內文標楷體 12pt、行距 1.5 倍、首行縮排、左右對齊，章標題 14pt 粗體凸排。內容涵蓋前面幾頁表格、目錄，以及第一章設立理由至第四章人力需求評估；第五章以後依表件保留標題並預留空白。</p>
       <div id="planNote"></div>
       <div class="btnrow" style="margin:12px 0 0;">
         <button class="btn" id="planBtn">下載增設計畫書初稿（Word）</button>
@@ -1882,14 +1882,19 @@ function wp(runs, o) {
     `${o.align ? `<w:jc w:val="${o.align}"/>` : ''}</w:pPr>`;
   return `<w:p>${pr}${runs || ''}</w:p>`;
 }
-const T  = (t, o) => wp(wr(t, o), Object.assign({ ind: { first: 480 } }, o));   // 內文
-const TL = (t, o) => wp(wr(t, o), o || {});                                    // 齊左無縮排
-const H1 = t => wp(wr(t, { b: true, sz: 30, color: '000000' }), { before: 320, after: 180 });
-const H2 = t => wp(wr(t, { b: true, sz: 26 }), { before: 220, after: 120, ind: { left: 240 } });
-const H3 = t => wp(wr(t, { b: true, sz: 24 }), { before: 160, after: 100, ind: { left: 480 } });
-const LI = (t, lv) => wp(wr(t), { ind: { left: 480 + (lv || 0) * 320, first: 0 }, after: 80 });
+/* 以下段落設定全部比照範本：內文 12pt、行距 360 auto、首行縮排 521、左右對齊；
+   章標題 14pt 粗體、行距 300 auto、左縮排 567 凸排 567。 */
+const T  = (t, o) => wp(wr(t, Object.assign({ sz: 24 }, o)),
+  Object.assign({ ind: { first: 521 }, align: 'both', after: 0 }, o));                 // 內文
+const T2 = (t, o) => wp(wr(t, Object.assign({ sz: 24 }, o)),
+  Object.assign({ ind: { left: 480, first: 521 }, align: 'both', after: 0 }, o));      // 次層內文
+const TL = (t, o) => wp(wr(t, o), Object.assign({ after: 60 }, o || {}));              // 齊左無縮排
+const H1 = t => wp(wr(t, { b: true, sz: 28 }), { before: 240, after: 120, line: 300, ind: { left: 567, hang: 567 }, align: 'both' });
+const H2 = t => wp(wr(t, { b: true, sz: 24 }), { before: 160, after: 60, line: 300, ind: { left: 567 }, align: 'both' });
+const H3 = t => wp(wr(t, { b: true, sz: 24 }), { before: 120, after: 60, line: 300, ind: { left: 800 }, align: 'both' });
+const LI = (t, lv) => wp(wr(t, { sz: 24 }), { ind: { left: 480 + (lv || 0) * 320, first: 521 }, align: 'both', after: 0 });
 const BLANK = n => Array(n || 1).fill(wp('')).join('');
-const PH = t => wp(wr('【' + t + '】', { hl: 'yellow', b: true }), { ind: { left: 480 }, after: 100 });
+const PH = t => wp(wr('【' + t + '】', { hl: 'yellow', b: true, sz: 24 }), { ind: { left: 480, first: 521 }, align: 'both', after: 0 });
 
 function tc(text, o) {
   o = o || {};
@@ -1904,6 +1909,14 @@ function tc(text, o) {
     `<w:vAlign w:val="center"/></w:tcPr>${runs || wp('')}</w:tc>`;
 }
 function tr(cells) { return `<w:tr>${cells}</w:tr>`; }
+/* 橫向版面可用寬度 = 16838 - 1134 x 2 = 14570 twips。依比例配置各欄。 */
+const PAGEW = 14570;
+function cols(parts) {
+  const s = parts.reduce((a, b) => a + b, 0);
+  const w = parts.map(p => Math.floor(PAGEW * p / s));
+  w[w.length - 1] += PAGEW - w.reduce((a, b) => a + b, 0);
+  return w;
+}
 function tbl(rows, widths) {
   const total = widths.reduce((a, b) => a + b, 0);
   const grid = widths.map(w => `<w:gridCol w:w="${w}"/>`).join('');
@@ -1916,8 +1929,9 @@ function tbl(rows, widths) {
 /* ---------- 文件組裝 ---------- */
 function buildDocx(bodyXml) {
   const enc = new TextEncoder();
-  const sect = `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>` +
-    `<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>` +
+  // 版面比照範本：A4 橫向、左右上下邊界 1134（2 公分）、footer 851、header 0
+  const sect = `<w:sectPr><w:pgSz w:orient="landscape" w:w="16838" w:h="11906"/>` +
+    `<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="851" w:gutter="0"/>` +
     `<w:docGrid w:linePitch="360"/></w:sectPr>`;
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}${sect}</w:body></w:document>`;
@@ -2118,7 +2132,7 @@ function chap4(S) {
   }
   if (S.E.CS && S.E.CS.list && S.E.CS.list.length) {
     x.push(T('他校相同或相近系所之招生情形如下表。'));
-    const W = [2600, 2800, 1500, 1100, 1100];
+    const W = cols([26, 28, 15, 11, 11]);
     const rows = [tr(['學校', '系所名稱', '學制', '核定名額', '114學年度註冊率']
       .map((t, k) => tc(t, { w: W[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
     S.E.CS.list.slice(0, 40).forEach(d => {
@@ -2148,7 +2162,7 @@ function planFrontTables(S) {
   x.push(wp(wr(`${S.year}學年度${S.unitN}院所系科學位學程「增設」計畫書（表1）`, { b: true, sz: 30 }), { align: 'center', after: 200 }));
   if (S.poor) x.push(wp(wr('※ 本件為系統自動產生之初稿，評估結果未達建議申請門檻，僅供參考 ※', { b: true, color: 'B3261E' }), { align: 'center', after: 200 }));
 
-  const W1 = [1800, 2600, 2200, 2600];
+  const W1 = cols([18, 26, 22, 26]);
   const r1 = [];
   const row = (a, b, c, d) => r1.push(tr(
     (d === undefined
@@ -2171,7 +2185,7 @@ function planFrontTables(S) {
 
   // 國內相關系所參考資料
   x.push(wp(wr('國內設有與本申請案名相關系所學位學程之參考資料', { b: true, sz: 26 }), { before: 200, after: 120 }));
-  const W2 = [2400, 3000, 1300, 1300, 1200];
+  const W2 = cols([24, 30, 13, 13, 12]);
   const r2 = [tr(['學校', '學系（所）', '學制', '核定名額', '114學年度註冊率']
     .map((t, k) => tc(t, { w: W2[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
   if (S.E.CS && S.E.CS.list) {
@@ -2190,7 +2204,7 @@ function planFrontTables(S) {
   // 摘要表
   x.push(wp(wr('摘　要', { b: true, sz: 30 }), { align: 'center', before: 300, after: 120, pb: true }));
   x.push(TL('【每項皆須填寫，每欄字數以 200 字為限】', { sz: 22 }));
-  const W3 = [1600, 7600];
+  const W3 = cols([16, 76]);
   const abs = [
     ['設立理由', `本案為${S.caseN}。${S.best ? planIndustryEvidence(S)[0] : ''}本校為私立技專校院，於少子女化與總量管制之下，系所結構調整為維繫辦學能量之必要作為。本案以${S.colN}既有教學能量為基礎，使教育資源對應於實際存在之人力需求。`],
     ['發展定位', `本${S.unitN}定位為培育${S.best ? S.best.i.name + '領域' : '該產業領域'}之高階實務人才，以實務應用能力養成為核心，區隔於一般大學之學術理論取向。`],
@@ -2206,7 +2220,7 @@ function planFrontTables(S) {
   // 全校資源條件符合情形自我檢核表
   x.push(wp(wr('全校資源條件符合情形自我檢核表', { b: true, sz: 28 }), { align: 'center', before: 300, after: 120, pb: true }));
   x.push(TL('說明：生師比、師資結構之計算基準日，及各項應達標準，依《專科以上學校總量發展規模與資源條件標準》規定辦理。', { sz: 22 }));
-  const W4 = [700, 2200, 1800, 2400, 1100, 1000];
+  const W4 = cols([7, 22, 18, 24, 11, 10]);
   const r4 = [tr(['項次', '應符合之條件', '應達標準', '計算公式', '學校現況', '符合與否']
     .map((t, k) => tc(t, { w: W4[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
   [['1', '全校生師比值', '科大及技術學院應低於 27；專科學校應低於 35', '全校日間學制、進修學制加權學生數÷全校專任師資與兼任師資折算數之總和'],
@@ -2225,7 +2239,7 @@ function planFrontTables(S) {
   if (S.unitV === 'master' || S.unitV === 'masterPT') {
     x.push(wp(wr('系設立碩士班之增設申請條件符合情形自我檢核表', { b: true, sz: 28 }), { align: 'center', before: 300, after: 120, pb: true }));
     x.push(TL('說明：系申請增設碩士班（碩士在職專班）者填寫本表；申請系所非本類型者免填。', { sz: 22 }));
-    const W5 = [700, 3600, 2600, 1300, 1000];
+    const W5 = cols([7, 36, 26, 13, 10]);
     const r5 = [tr(['項次', '應符合之條件', '應達標準', '系所現況', '符合與否']
       .map((t, k) => tc(t, { w: W5[k], b: true, fill: 'E8F0EC', align: 'center' })).join(''))];
     [['1', '系所專任助理教授以上師資人數', '依附表三規定'],
@@ -2252,7 +2266,7 @@ function planToc(S) {
     '七、專任教師產學合作成果與學術表現', '八、現有主要設備及增購計畫',
     '九、與本院、所、系、科、學位學程相關之專業圖書及期刊', '十、空間規劃',
     '十一、學位論文品質管控機制', '十二、本案所經過之校內程序簡述'];
-  const W = [7800, 1400];
+  const W = cols([78, 14]);
   const rows = items.map(t => tr([tc(t, { w: W[0] }), tc('', { w: W[1], align: 'right' })].join('')));
   x.push(tbl(rows, W));
   return x;
@@ -2307,7 +2321,7 @@ function buildPlanDocx() {
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
-const SYSVER='Ver.4', SYSVER_FILE='Ver04';
+const SYSVER='Ver.5', SYSVER_FILE='Ver05';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
