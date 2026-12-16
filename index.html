@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計、國發會重點產業人才供需推估、教育部學生數預測與校務資訊公開平臺資料為判準</div>
-  <div class="ver">Ver.15　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.1　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -1552,6 +1552,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{ if(COMP.length=
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
+const SYSVER='Ver.1', SYSVER_FILE='Ver01';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
@@ -1588,9 +1589,9 @@ function reportHTML(){
   const grab = id => { const e=document.getElementById(id); return e&&e.innerHTML.trim()?e.innerHTML:'<p class="none">（無內容）</p>'; };
   const src = document.getElementById('srcList');
   return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
-<title>新設系所適當性評估報告${nm?'　'+esc(nm):''}</title>
+<title>${esc(reportBase())}</title>
 <style>
-@page{size:A4;margin:18mm 15mm;}
+@page{size:A4;margin:20mm;}
 *{box-sizing:border-box;}
 body{font-family:"微軟正黑體","Microsoft JhengHei","PingFang TC",sans-serif;color:#17241F;margin:0;padding:24px;line-height:1.75;font-size:14px;background:#fff;}
 .wrap{max-width:900px;margin:0 auto;}
@@ -1639,7 +1640,7 @@ a{color:#1E4E79;text-decoration:none;word-break:break-all;}
 <div class="hd">
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估報告${nm?'　'+esc(nm):''}</h1>
-  <div class="meta">產出日期：中華民國 ${roc}　｜　系統版本：Ver.15<br>
+  <div class="meta">產出日期：中華民國 ${roc}　｜　系統版本：${SYSVER}<br>
   資料基準：校內與競爭校系資料均為 114 學年度（含一般大學與技專校院各學制）<br>
   評估依據：《專科以上學校總量發展規模與資源條件標準》（112年12月27日修正）</div>
 </div>
@@ -1671,12 +1672,16 @@ function showMsg(cls,txt){
 const DLP = (window.claude && typeof claude.use === 'function')
   ? claude.use('downloads').catch(()=>null) : Promise.resolve(null);
 const raceDL = ms => Promise.race([DLP, new Promise(r=>setTimeout(()=>r(null),ms))]);
-function reportFileName(){
-  const nm=document.getElementById('draftName').value.trim().replace(/[^\u4e00-\u9fa5A-Za-z0-9 _-]/g,'');
+function rocStamp(){
   const d=new Date();
-  const roc=String(d.getFullYear()-1911)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  return `新設系所評估報告${nm?'_'+nm:''}_${roc}.html`;
+  return String(d.getFullYear()-1911)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 }
+/* 另存 PDF 時瀏覽器以文件 <title> 作為預設檔名，故檔名基底同時用於 <title> 與下載 */
+function reportBase(){
+  const nm=document.getElementById('draftName').value.trim().replace(/[^\u4e00-\u9fa5A-Za-z0-9 _-]/g,'');
+  return `新設系所評估報告${nm?'_'+nm:''}_${SYSVER_FILE}_${rocStamp()}`;
+}
+function reportFileName(){ return reportBase()+'.html'; }
 document.getElementById('printBtn').addEventListener('click', async ()=>{
   if(!document.getElementById('verdictBox').innerHTML.trim()){
     showMsg('y','尚未執行評估。請先按「執行評估並生成名稱建議」，再產出報告。'); return; }
