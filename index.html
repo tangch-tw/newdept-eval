@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計（17 行業大類）、國發會重點產業人才供需推估（27 項產業）、教育部學生數預測與校務資訊公開平臺資料為判準</div>
-  <div class="ver">Ver.2　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.3　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -335,6 +335,11 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <h2><span class="no">6</span>法規門檻檢核（未全數通過即不符申請要件）</h2>
   <div class="body">
     <p class="hint">依《專科以上學校總量發展規模與資源條件標準》（112年12月27日修正）。本區為門檻條件，不計入評分；任一項未通過，不論產業需求多強，均不具申請基礎。</p>
+    <div class="btnrow" style="margin:0 0 12px;">
+      <button class="btn sec" id="gateAll" style="padding:7px 16px;font-size:14.5px;">一鍵全選</button>
+      <button class="btn sec" id="gateNone" style="padding:7px 16px;font-size:14.5px;">全部取消</button>
+      <span style="font-size:13px;color:var(--ink-2);align-self:center;">全選僅供確認各項均已具備時快速勾選；第 6 項應依第 5 節選定本校相近系所後的自動判定結果勾選。</span>
+    </div>
     <div id="gateBox" style="border:1px solid var(--line);border-radius:7px;"></div>
   </div>
 </section>
@@ -1783,11 +1788,15 @@ document.getElementById('catSel').addEventListener('change',()=>{ if(COMP.length
 document.getElementById('tickAll').addEventListener('click',()=>tick('all'));
 document.getElementById('tickNone').addEventListener('click',()=>tick('none'));
 
+function setGates(on){ document.querySelectorAll('.gate-c').forEach(c=>{ c.checked=on; }); }
+document.getElementById('gateAll').addEventListener('click',()=>{ setGates(true); });
+document.getElementById('gateNone').addEventListener('click',()=>{ setGates(false); });
+
 document.getElementById('runBtn').addEventListener('click',()=>{ if(COMP.length===0) buildComp(); evaluate(); });
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
-const SYSVER='Ver.2', SYSVER_FILE='Ver02';
+const SYSVER='Ver.3', SYSVER_FILE='Ver03';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
