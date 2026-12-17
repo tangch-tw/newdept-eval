@@ -773,14 +773,20 @@ const TALENT_FORMULA = ['本科專業', 'AI 與數位工具', '實作成果'];
 function priorityHit() {
   const nm = (document.getElementById('draftName') || {}).value || '';
   const E = window.__EVAL;
-  const kws = (E && E.inds ? E.inds.flatMap(i => i.kw) : []).concat(nm.split(''));
-  let best = null, bs = 0;
+  const kws = (E && E.inds ? E.inds.flatMap(i => i.kw) : []);
+  let best = null, bs = -1;
   NEW_PRIORITY.forEach(p => {
-    let s = 0;
-    p.kw.forEach(k => { if (nm.includes(k) || kws.includes(k)) s++; });
-    if (s > bs) { bs = s; best = p; }
+    const byName = p.kw.filter(k => nm.includes(k));
+    const byInd = p.kw.filter(k => !nm.includes(k) && kws.includes(k));
+    /* 名稱命中權重高於產業命中：名稱是本案的自我定位，產業是間接佐證 */
+    const s = byName.length * 2 + byInd.length;
+    if (s > bs) { bs = s; best = { p: p, name: byName, ind: byInd, score: s }; }
   });
-  return bs > 0 ? { p: best, hits: bs } : null;
+  if (!best || best.score === 0) return null;
+  /* 僅憑單一產業關鍵詞命中者視為無效，避免跨領域誤判 */
+  if (best.name.length === 0 && best.ind.length < 2) return null;
+  return { p: best.p, hits: best.name.length + best.ind.length,
+           byName: best.name, byInd: best.ind, strong: best.name.length > 0 };
 }
 const HSGRAD = {115:16.8, 117:16.1, 119:18.7, 122:18.2, 130:11.7};
 
@@ -1862,8 +1868,10 @@ function buildTransform(inds,ovs,total,gateFailed){
       <div style="font-size:13px;color:#44524C;margin-top:2px;">依「中國科技大學院所系科轉型與新設建議」115.12.17 初稿。該件為招生中心研擬方向，非已核定之決議。</div>
     </div>`;
 
-  html += `<div class="flag ${hit ? 'g' : 'y'}"><b>新設方向順位</b><br>${
-    hit ? `本案與招生中心所列「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）方向相符，命中 ${hit.hits} 個關鍵詞。計畫書宜於設立理由中明白援引此一對照，說明本案並非個別系所之提議，而係校級規劃方向之落實。`
+  html += `<div class="flag ${hit ? (hit.strong ? 'g' : 'b') : 'y'}"><b>新設方向順位</b><br>${
+    hit ? (hit.strong
+      ? `本案與招生中心所列「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）方向相符。擬議名稱直接命中「${hit.byName.join('」、「')}」${hit.byInd.length ? `，所選產業另命中「${hit.byInd.join('」、「')}」` : ''}。計畫書宜於設立理由中明白援引此一對照，說明本案並非個別系所之提議，而係校級規劃方向之落實。`
+      : `本案擬議名稱未直接命中招生中心所列任一方向，惟所選對接產業與「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）有關聯，命中「${hit.byInd.join('」、「')}」。此為間接對應，不宜逕稱本案即為該方向之落實；若欲援引，應補充說明本案之課程與就業職類如何對接該方向。`)
        : '本案與招生中心所列五個新設方向均無明顯關鍵詞對應。這不表示本案不可行，但在校內競逐有限名額時，與校級規劃方向相符者通常優先。計畫書宜補充說明本案與校級方向的關係，或調整定位使其對接其中之一。'}
     <ul style="margin:8px 0 0;padding-left:19px;">
       ${NEW_PRIORITY.map(p => `<li>${p.r === 1 ? '優先評估' : '第二順位'}：${p.n}${hit && hit.p.n === p.n ? '　<b style="color:#2E7D52;">← 本案對應</b>' : ''}</li>`).join('')}
@@ -2467,8 +2475,11 @@ function chap1(S) {
 
   x.push(H2('（六）與校級規劃方向之一致性'));
   const hit = (typeof priorityHit === 'function') ? priorityHit() : null;
-  if (hit) {
+  if (hit && hit.strong) {
     x.push(T(`本校招生中心於 115 年 12 月研擬之「院所系科轉型與新設建議」，就新設方向列出五項，其中屬優先評估者三項、第二順位者二項。本案與其所列「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）方向相符。本案並非個別系所之片面提議，而係校級規劃方向之具體落實。`));
+  } else if (hit) {
+    x.push(T(`本校招生中心於 115 年 12 月研擬之「院所系科轉型與新設建議」，就新設方向列出五項。本案所對接之產業與其所列「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）有關聯。`));
+    x.push(PH('請補充：本案之課程架構與就業職類，如何具體對接上述校級規劃方向。此處不宜僅以產業名稱相近作為論據'));
   } else {
     x.push(PH('請補充：本案與本校校級規劃方向之對應關係。招生中心 115.12.17 初稿所列新設方向為高科技廠房設施工程、建築再生與安全診斷、文化科技與數位內容（以上優先評估），以及資訊安全與無人機應用、淨零碳管理（第二順位）'));
   }
@@ -2667,7 +2678,7 @@ function planFrontTables(S) {
   x.push(TL('【每項皆須填寫，每欄字數以 200 字為限】', { sz: 22 }));
   const W3 = cols([16, 76]);
   const abs = [
-    ['設立理由', `本案為${S.caseN}。${S.best ? planIndustryEvidence(S)[0] : ''}97 至 114 學年高職生減少 ${Math.abs(SRC_CHG.voc)}%，本校主要生源萎縮幅度約為普通高中之三點七倍，系所結構調整為維繫辦學能量之必要作為。本案以${S.colN}既有教學能量為基礎，使教育資源對應於業界實際存在之人力需求${(typeof priorityHit === 'function' && priorityHit()) ? '，並與校級規劃所列「' + priorityHit().p.n + '」方向相符' : ''}。`],
+    ['設立理由', `本案為${S.caseN}。${S.best ? planIndustryEvidence(S)[0] : ''}97 至 114 學年高職生減少 ${Math.abs(SRC_CHG.voc)}%，本校主要生源萎縮幅度約為普通高中之三點七倍，系所結構調整為維繫辦學能量之必要作為。本案以${S.colN}既有教學能量為基礎，使教育資源對應於業界實際存在之人力需求${(typeof priorityHit === 'function' && priorityHit() && priorityHit().strong) ? '，並與校級規劃所列「' + priorityHit().p.n + '」方向相符' : ''}。`],
     ['發展定位', `本${S.unitN}定位為培育${S.best ? S.best.i.name + '領域' : '該產業領域'}之實務人才，採「${TALENT_FORMULA.join('＋')}」三元培育架構，以實務應用能力養成為核心，區隔於一般大學之學術理論取向。`],
     ['培育目標', '培養進階專業知識與技術應用能力、問題界定與批判性思考能力、理論與實務整合能力、專案領導與跨域協調能力、產學合作實作經驗，以及因應技術變遷之持續學習態度。'],
     ['課程規劃', (sv('axis') || sv('credTotal') || sv('curNote'))
