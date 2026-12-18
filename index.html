@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計（17 行業大類）、國發會重點產業人才供需推估（27 項產業）、教育部學生數預測、校務資訊公開平臺與本校招生中心轉型建議為判準</div>
-  <div class="ver">Ver.10　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.11　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -413,11 +413,20 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
         </div>
       </details>
 
-      <div class="btnrow" style="margin:12px 0;">
-        <button class="btn sec" id="suppExport" style="padding:7px 16px;font-size:14.5px;">匯出已填資料</button>
-        <button class="btn sec" id="suppImportBtn" style="padding:7px 16px;font-size:14.5px;">匯入資料檔</button>
+      <div class="btnrow" style="margin:12px 0 6px;">
+        <button class="btn sec" id="suppExport" style="padding:7px 16px;font-size:14.5px;">匯出 JSON（完整備份）</button>
+        <button class="btn sec" id="suppExportDocx" style="padding:7px 16px;font-size:14.5px;">匯出 Word 填寫表</button>
+        <button class="btn sec" id="suppExportXlsx" style="padding:7px 16px;font-size:14.5px;">匯出 Excel 填寫表</button>
+      </div>
+      <div class="btnrow" style="margin:0 0 10px;">
+        <button class="btn sec" id="suppImportBtn" style="padding:7px 16px;font-size:14.5px;">匯入檔案</button>
         <button class="btn sec" id="suppClear" style="padding:7px 16px;font-size:14.5px;">清空全部欄位</button>
-        <input type="file" id="suppFile" accept=".json" style="display:none;">
+        <input type="file" id="suppFile" accept=".json,.docx,.xlsx,.pptx,.csv,.tsv,.txt,.md" style="display:none;">
+      </div>
+      <div class="hint" style="margin-bottom:10px;">
+        匯出三種格式。JSON 為完整備份，含第 1 節設定，是唯一能原樣還原全部狀態的格式。Word 與 Excel 為填寫表，可交由系所同仁以熟悉的方式填寫，填完直接匯入；表中第一欄「代碼」是回匯的依據，請勿更動或刪除該欄。<br>
+        匯入接受 JSON、Word（.docx）、Excel（.xlsx）、PowerPoint（.pptx）、CSV 與純文字。非本系統匯出的文件亦可嘗試，系統會以「欄位名稱：內容」的形式比對，並列出未能對應的項目供您手動處理。<br>
+        <b>PDF 與影像不支援。</b>PDF 的中文文字需解析字型對照表，瀏覽器端無可靠作法，誤判會把錯誤內容寫進計畫書；影像轉文字需光學文字辨識，本系統為單一靜態網頁、無後端亦無辨識模型。這兩種請先另存為 Word 或純文字，或直接複製貼上到欄位中。
       </div>
       <div id="suppMsg"></div>
       <div id="suppBox"></div>
@@ -2244,6 +2253,204 @@ function suppStat() {
     已填 <b>${filled}</b> ／ ${SUPPIDS.length} 項（${pct}%）。未填寫者於計畫書中仍以黃底【請補充】標示，不影響產出。</div>`;
 }
 
+
+/* ---------- 補充資料的多格式匯出入 ----------
+   JSON 為完整格式，含第 1 節設定，可完整回匯。
+   Word 與 Excel 為填寫用表單：第一欄代碼是回匯的依據，請勿更動。
+   匯入支援 .json .docx .xlsx .pptx .csv .txt .md；PDF 與影像不支援，理由見介面說明。 */
+function suppRows() {
+  const rows = [];
+  SUPP.forEach(gr => gr.items.forEach(it => rows.push({ k: it.id, g: gr.g, t: it.t, v: sv(it.id) })));
+  let items = [];
+  try { items = scanPH(); } catch (e) { /* 未完成設定時略過待補項目 */ }
+  items.forEach(i => rows.push({ k: i.k, g: 'Z　計畫書待補項目', t: i.t.replace(/^請補充：/, ''), v: phVal(i.k) }));
+  return rows;
+}
+/* 將「代碼或欄位名稱 → 內容」配對填回。代碼優先，其次欄位名稱完全相符，最後才用包含比對 */
+function suppApply(pairs) {
+  const rows = suppRows();
+  const byK = {}, byT = {};
+  rows.forEach(r => { byK[r.k] = r; byT[r.t] = r; });
+  let n = 0; const miss = [];
+  pairs.forEach(p => {
+    const v = (p.v || '').trim();
+    if (!v) return;
+    let r = (p.k && byK[p.k]) || (p.t && byT[p.t]);
+    if (!r && p.t) r = rows.find(x => x.t.indexOf(p.t) >= 0 || p.t.indexOf(x.t) >= 0);
+    if (!r) {
+      /* 待補項目隨設定而異：匯出後若改過設定，目前掃不到的項目仍先收下，
+         待設定改回或重新掃描時即可出現，不逕行丟棄使用者已寫的內容 */
+      if (p.k && /^(p_|r_)/.test(p.k)) { PHV[p.k] = v; n++; return; }
+      miss.push(p.t || p.k || '（無標題）'); return;
+    }
+    const e = document.getElementById('sp_' + r.k);
+    if (e) { e.value = v; n++; }
+    else { PHV[r.k] = v; n++; }
+  });
+  suppSave();
+  return { n: n, miss: miss };
+}
+
+/* ===== 匯出：Word ===== */
+function suppFormDocx() {
+  const rows = suppRows();
+  const W = colsP([12, 20, 26, 42]);
+  let b = '';
+  b += wp(wr('計畫書補充資料填寫表', { b: true, sz: 32 }), { align: 'center', after: 160 });
+  b += wp(wr('本表由「新設系所適當性評估與命名建議系統」' + SYSVER + ' 產生。請於「內容」欄填寫後存檔，再於系統第 10 節以「匯入資料」回匯。第一欄「代碼」為回匯依據，請勿更動或刪除。', { sz: 20 }), { align: 'both', after: 200 });
+  const hd = [tc('代碼', { w: W[0], b: true, fill: 'F2F7F4' }), tc('區塊', { w: W[1], b: true, fill: 'F2F7F4' }),
+              tc('欄位名稱', { w: W[2], b: true, fill: 'F2F7F4' }), tc('內容', { w: W[3], b: true, fill: 'F2F7F4' })];
+  const rs = [tr(hd.join(''))];
+  let lastG = '';
+  rows.forEach(r => {
+    const g = r.g === lastG ? '' : r.g; lastG = r.g;
+    rs.push(tr([tc(r.k, { w: W[0] }), tc(g, { w: W[1] }), tc(r.t, { w: W[2] }), tc(r.v, { w: W[3] })].join('')));
+  });
+  b += tbl(rs, W);
+  b += wp(wr('備註：內容欄可分段，換行即分段。未填寫者於計畫書中維持黃底【請補充】標示。', { sz: 20 }), { align: 'both' });
+  return buildDocx(b, true);
+}
+/* ===== 匯出：Excel ===== */
+function colRef(i) { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; }
+function suppFormXlsx() {
+  const enc = new TextEncoder();
+  const rows = suppRows();
+  const X = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+                 .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+  const cell = (ci, ri, v, st) => `<c r="${colRef(ci)}${ri}" t="inlineStr"${st ? ' s="' + st + '"' : ''}><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  const data = [['代碼', '區塊', '欄位名稱', '內容']].concat(rows.map(r => [r.k, r.g, r.t, r.v]));
+  const sheetRows = data.map((r, i) => `<row r="${i + 1}">` +
+      r.map((v, c) => cell(c, i + 1, v, i === 0 ? 1 : (c === 3 ? 2 : 0))).join('') + '</row>').join('');
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="補充資料" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="&#27161;&#26999;&#39636;"/></font><font><b/><sz val="11"/><name val="&#27161;&#26999;&#39636;"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="14"/><col min="2" max="2" width="22"/><col min="3" max="3" width="34"/><col min="4" max="4" width="60"/></cols><sheetData>${sheetRows}</sheetData></worksheet>`]
+  ];
+  return zipStore(files.map(f => ({ name: f[0], data: enc.encode(f[1]) })));
+}
+
+/* ===== 匯入：各格式解析 ===== */
+const UNESC = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d)).replace(/&amp;/g, '&');
+/* Word：優先讀表格；無表格時退回「欄位名稱：內容」的段落格式 */
+async function parseDocxPairs(u8) {
+  const xml = new TextDecoder().decode(await zipRead(u8, 'word/document.xml'));
+  const out = [];
+  [...xml.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].forEach(tb => {
+    [...tb[0].matchAll(/<w:tr[\s>][\s\S]*?<\/w:tr>/g)].forEach(trm => {
+      const cells = [...trm[0].matchAll(/<w:tc>[\s\S]*?<\/w:tc>/g)].map(tcm =>
+        UNESC([...tcm[0].matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map(x => x[1]).join(''))
+          .replace(/<\/w:p>/g, '').trim());
+      if (cells.length >= 4 && cells[0] && cells[0] !== '代碼') out.push({ k: cells[0], t: cells[2], v: cells[3] });
+      else if (cells.length === 2 && cells[0]) out.push({ t: cells[0], v: cells[1] });
+    });
+  });
+  if (!out.length) {
+    [...xml.matchAll(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g)].forEach(m => {
+      const t = UNESC([...m[0].matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map(x => x[1]).join('')).trim();
+      const mm = t.match(/^(.{2,30}?)[：:]\s*(.+)$/);
+      if (mm) out.push({ t: mm[1].trim(), v: mm[2].trim() });
+    });
+  }
+  return out;
+}
+/* Excel：inlineStr 與 sharedStrings 兩種寫法都處理（Excel 另存後多會改為 sharedStrings） */
+async function parseXlsxPairs(u8) {
+  let shared = [];
+  try {
+    const sx = new TextDecoder().decode(await zipRead(u8, 'xl/sharedStrings.xml'));
+    shared = [...sx.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m =>
+      UNESC([...m[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x => x[1]).join('')));
+  } catch (e) { if (String(e.message).indexOf('檔案中找不到') < 0) throw e; /* 無共用字串表時略過 */ }
+  let sheet = null, lastErr = null;
+  /* 不同軟體所存的工作表路徑可能不同，依序嘗試。
+     僅「檔案中找不到」才續試下一個；解壓縮等其他錯誤直接上拋，以免誤報為找不到工作表。 */
+  for (const p of ['xl/worksheets/sheet1.xml', 'xl/worksheets/Sheet1.xml', 'xl/worksheets/sheet.xml']) {
+    try { sheet = new TextDecoder().decode(await zipRead(u8, p)); break; }
+    catch (e) {
+      lastErr = e;
+      if (String(e.message).indexOf('檔案中找不到') < 0) throw e;
+    }
+  }
+  if (sheet === null) throw new Error('找不到工作表。請確認檔案為 .xlsx，且第一個工作表即為資料表' + (lastErr ? '（' + lastErr.message + '）' : ''));
+  const out = [];
+  [...sheet.matchAll(/<row[\s>][\s\S]*?<\/row>/g)].forEach(rm => {
+    const cells = {};
+    [...rm[0].matchAll(/<c\s([^>]*)>([\s\S]*?)<\/c>/g)].forEach(cm => {
+      const ref = (cm[1].match(/r="([A-Z]+)\d+"/) || [])[1] || '';
+      const ty = (cm[1].match(/t="([^"]+)"/) || [])[1] || '';
+      let v = '';
+      if (ty === 'inlineStr') v = UNESC([...cm[2].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(''));
+      else {
+        const vm = cm[2].match(/<v>([\s\S]*?)<\/v>/);
+        v = vm ? UNESC(vm[1]) : '';
+        if (ty === 's') v = shared[+v] || '';
+      }
+      let ci = 0; for (const ch of ref) ci = ci * 26 + (ch.charCodeAt(0) - 64);
+      cells[ci - 1] = v;
+    });
+    const a = cells[0], c = cells[2], d = cells[3];
+    if (a && a !== '代碼') out.push({ k: String(a).trim(), t: (c || '').trim(), v: (d || '').trim() });
+    else if (a && cells[1] !== undefined && cells[2] === undefined) out.push({ t: String(a).trim(), v: String(cells[1]).trim() });
+  });
+  return out;
+}
+/* PowerPoint：逐張投影片取文字，以「標題：內容」比對 */
+async function parsePptxPairs(u8) {
+  const out = [];
+  for (let i = 1; i <= 80; i++) {
+    let xml;
+    try { xml = new TextDecoder().decode(await zipRead(u8, 'ppt/slides/slide' + i + '.xml')); }
+    catch (e) { if (i === 1) throw new Error('找不到投影片內容'); break; }
+    const lines = [...xml.matchAll(/<a:p>[\s\S]*?<\/a:p>/g)].map(m =>
+      UNESC([...m[0].matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map(x => x[1]).join('')).trim()).filter(Boolean);
+    lines.forEach(t => { const mm = t.match(/^(.{2,30}?)[：:]\s*(.+)$/); if (mm) out.push({ t: mm[1].trim(), v: mm[2].trim() }); });
+  }
+  return out;
+}
+/* 純文字、CSV、Markdown：支援「代碼,內容」「欄位名稱：內容」「欄位名稱<tab>內容」 */
+function parseTextPairs(txt) {
+  const out = [];
+  txt.split(/\r?\n/).forEach(ln => {
+    const s = ln.trim(); if (!s) return;
+    let m = s.match(/^"?([^",\t：:]{2,40})"?\s*[,\t]\s*"?([\s\S]*?)"?$/);
+    if (!m) m = s.match(/^(.{2,40}?)[：:]\s*(.+)$/);
+    if (m && m[2]) out.push({ k: m[1].trim(), t: m[1].trim(), v: m[2].trim() });
+  });
+  return out;
+}
+async function docImportPairs(file) {
+  const nm = file.name.toLowerCase();
+  const ext = (nm.match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  if (ext === 'pdf') throw new Error('PDF 無法擷取：PDF 的中文文字需解析字型對照表，瀏覽器端無可靠作法，誤判會把錯誤內容寫進計畫書。請於 PDF 閱讀器中另存或複製為 Word、純文字後再匯入，或直接貼到上方欄位。');
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'heic'].indexOf(ext) >= 0)
+    throw new Error('影像無法擷取：影像轉文字需光學文字辨識，本系統為單一靜態網頁、無後端亦無辨識模型，做不到。請自行繕打或貼到上方欄位。');
+  if (ext === 'json') { const n = suppImport(await file.text()); return { json: true, n: n }; }
+  if (['txt', 'md', 'csv', 'tsv'].indexOf(ext) >= 0) return { pairs: parseTextPairs(await file.text()) };
+  const u8 = new Uint8Array(await file.arrayBuffer());
+  if (ext === 'docx') return { pairs: await parseDocxPairs(u8) };
+  if (ext === 'xlsx') return { pairs: await parseXlsxPairs(u8) };
+  if (ext === 'pptx') return { pairs: await parsePptxPairs(u8) };
+  if (ext === 'doc' || ext === 'xls' || ext === 'ppt')
+    throw new Error('舊版 ' + ext.toUpperCase() + ' 格式無法解析。請在 Office 中另存為 ' + ext + 'x 後再匯入。');
+  throw new Error('不支援的檔案格式：' + (ext || '未知'));
+}
+/* 下載：優先用檔案下載能力，失敗則退回瀏覽器下載 */
+async function dlAny(fn, data, mime, msgEl) {
+  const dl = await raceDL(5000);
+  if (dl) { try { await dl.save({ filename: fn, data: data }); msgEl.innerHTML = '<div class="flag g">已匯出 ' + esc(fn) + '。</div>'; return true; } catch (e) { /* 退回下方作法 */ } }
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: mime }));
+    a.download = fn; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    msgEl.innerHTML = '<div class="flag g">已匯出 ' + esc(fn) + '。</div>'; return true;
+  } catch (e) { msgEl.innerHTML = '<div class="flag r">此環境封鎖檔案下載，無法匯出。</div>'; return false; }
+}
+
 /* ---------- 待補項目逐項對話框 ---------- */
 function phRender() {
   const box = document.getElementById('phBox');
@@ -2514,6 +2721,14 @@ function cols(parts) {
   w[w.length - 1] += PAGEW - w.reduce((a, b) => a + b, 0);
   return w;
 }
+/* 直式 A4 可用寬度 = 11906 - 1134 x 2 = 9638 twips */
+const PAGEW_P = 9638;
+function colsP(parts) {
+  const s = parts.reduce((a, b) => a + b, 0);
+  const w = parts.map(p => Math.floor(PAGEW_P * p / s));
+  w[w.length - 1] += PAGEW_P - w.reduce((a, b) => a + b, 0);
+  return w;
+}
 function tbl(rows, widths) {
   const total = widths.reduce((a, b) => a + b, 0);
   const grid = widths.map(w => `<w:gridCol w:w="${w}"/>`).join('');
@@ -2524,10 +2739,15 @@ function tbl(rows, widths) {
 }
 
 /* ---------- 文件組裝 ---------- */
-function buildDocx(bodyXml) {
+function buildDocx(bodyXml, portrait) {
   const enc = new TextEncoder();
   // 版面比照範本：A4 橫向、左右上下邊界 1134（2 公分）、footer 851、header 0
-  const sect = `<w:sectPr><w:pgSz w:orient="landscape" w:w="16838" w:h="11906"/>` +
+  // 補充資料填寫表則用直式，欄位較多時較易閱讀
+  const sect = portrait
+    ? `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>` +
+      `<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="851" w:gutter="0"/>` +
+      `<w:docGrid w:linePitch="360"/></w:sectPr>`
+    : `<w:sectPr><w:pgSz w:orient="landscape" w:w="16838" w:h="11906"/>` +
     `<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="851" w:gutter="0"/>` +
     `<w:docGrid w:linePitch="360"/></w:sectPr>`;
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -3116,7 +3336,7 @@ async function zipRead(u8, want) {
     }
     q += 46 + nameLen + extLen + cmtLen;
   }
-  throw new Error('檔案中找不到 ' + want + '，可能不是 Word 文件');
+  throw new Error('檔案中找不到 ' + want + '，格式可能不符');
 }
 
 /* ---------- 取出段落與標題判定 ---------- */
@@ -3279,7 +3499,7 @@ function qaSummary() {
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
-const SYSVER='Ver.10', SYSVER_FILE='Ver10';
+const SYSVER='Ver.11', SYSVER_FILE='Ver11';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
@@ -3502,19 +3722,47 @@ document.getElementById('suppExport').addEventListener('click', async ()=>{
     m.innerHTML='<div class="flag g">已匯出 '+fn+'。</div>';
   }catch(e){ m.innerHTML='<div class="flag r">此環境封鎖檔案下載，無法匯出。</div>'; }
 });
+document.getElementById('suppExportDocx').addEventListener('click', async ()=>{
+  const m=document.getElementById('suppMsg');
+  try{
+    const nm=document.getElementById('draftName').value.trim().replace(/[^\u4e00-\u9fa5A-Za-z0-9 _-]/g,'');
+    await dlAny(`計畫書補充資料填寫表${nm?'_'+nm:''}_${rocStamp()}.docx`, suppFormDocx(),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', m);
+  }catch(e){ m.innerHTML='<div class="flag r">產生 Word 失敗：'+esc(e.message)+'</div>'; }
+});
+document.getElementById('suppExportXlsx').addEventListener('click', async ()=>{
+  const m=document.getElementById('suppMsg');
+  try{
+    const nm=document.getElementById('draftName').value.trim().replace(/[^\u4e00-\u9fa5A-Za-z0-9 _-]/g,'');
+    await dlAny(`計畫書補充資料填寫表${nm?'_'+nm:''}_${rocStamp()}.xlsx`, suppFormXlsx(),
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', m);
+  }catch(e){ m.innerHTML='<div class="flag r">產生 Excel 失敗：'+esc(e.message)+'</div>'; }
+});
 document.getElementById('suppImportBtn').addEventListener('click', ()=>document.getElementById('suppFile').click());
 document.getElementById('suppFile').addEventListener('change', async (e)=>{
   const f=e.target.files&&e.target.files[0]; const m=document.getElementById('suppMsg');
   if(!f) return;
-  try{ const n=suppImport(await f.text());
-    m.innerHTML='<div class="flag g">已匯入 '+n+' 個欄位。</div>'; }
+  m.innerHTML='<div class="flag b">讀取 '+esc(f.name)+' 中…</div>';
+  try{
+    const r=await docImportPairs(f);
+    if(r.json){ m.innerHTML='<div class="flag g">已由 JSON 匯入 '+r.n+' 個欄位。</div>'; }
+    else {
+      const pairs=r.pairs||[];
+      if(!pairs.length) throw new Error('在這個檔案中找不到可辨識的欄位。若非本系統匯出的檔案，請確認內容為「欄位名稱：內容」或兩欄表格的形式。');
+      const res=suppApply(pairs);
+      let msg='<div class="flag '+(res.n?'g':'y')+'">已由 '+esc(f.name)+' 匯入 '+res.n+' 個欄位。';
+      if(res.miss.length) msg+='<br>另有 '+res.miss.length+' 項未能對應到欄位，需自行填寫：'+esc(res.miss.slice(0,8).join('、'))+(res.miss.length>8?' 等':'')+'。';
+      m.innerHTML=msg+'</div>';
+      if(document.querySelectorAll('#phBox textarea').length) phRender();
+    }
+  }
   catch(err){ m.innerHTML='<div class="flag r">匯入失敗：'+esc((err&&err.message)||String(err))+'</div>'; }
   e.target.value='';
 });
 document.getElementById('suppClear').addEventListener('click', ()=>{
   SUPPIDS.forEach(i=>{const el=document.getElementById('sp_'+i); if(el) el.value='';});
   suppSave();
-  document.getElementById('suppMsg').innerHTML='<div class="flag b">已清空全部補充資料欄位。</div>';
+  document.getElementById('suppMsg').innerHTML='<div class="flag b">已清空全部補充資料欄位。待補項目區另有「清空本區」按鍵。</div>';
 });
 
 document.getElementById('qaFile').addEventListener('change', async (e)=>{
