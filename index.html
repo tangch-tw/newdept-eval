@@ -145,7 +145,7 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
   <div class="org">中國科技大學　規劃與設計學院</div>
   <h1>新設系所適當性評估與命名建議系統</h1>
   <div class="sub">以勞動部職缺統計（17 行業大類）、國發會重點產業人才供需推估（27 項產業）、教育部學生數預測、校務資訊公開平臺與本校招生中心轉型建議為判準</div>
-  <div class="ver">Ver.9　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
+  <div class="ver">Ver.10　資料基準：115年12月（校內與競爭校系資料均為114學年度，含一般大學與技專校院各學制）　評估依據：專科以上學校總量發展規模與資源條件標準（112.12.27 修正）</div>
 </header>
 
 <div class="wrap">
@@ -291,9 +291,15 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
       <a href="https://udb.moe.edu.tw/actgc" target="_blank" rel="noopener">專案輔導學校</a>
     </p>
     <div class="grid g2">
-      <div>
-        <label class="fld">競爭領域</label>
-        <select id="fieldSel"></select>
+      <div style="grid-column:1 / -1;">
+        <label class="fld">競爭領域（可複選）</label>
+        <div id="fieldBox" class="grid g3"></div>
+        <div class="btnrow" style="margin:8px 0 0;">
+          <button class="btn sec" id="fdAll" style="padding:6px 14px;font-size:14px;">全選</button>
+          <button class="btn sec" id="fdNone" style="padding:6px 14px;font-size:14px;">全不選</button>
+          <button class="btn sec" id="fdSuggest" style="padding:6px 14px;font-size:14px;">回到建議組合</button>
+        </div>
+        <div class="hint" style="margin-top:6px;">跨領域的案件務必複選。例如廠房設施類的競爭對手同時落在土木營建、建築與機電三個領域，只選其一會低估外部競爭。系統依第 1、2 節與擬議名稱自動建議，可自行增減。</div>
       </div>
       <div style="grid-column:1 / -1;">
         <label class="fld">學制班別（可複選）</label>
@@ -415,6 +421,18 @@ footer{font-size:13px;color:var(--ink-2);text-align:center;padding:18px;}
       </div>
       <div id="suppMsg"></div>
       <div id="suppBox"></div>
+
+      <div style="margin:26px 0 10px;padding:8px 12px;background:#E8F0EC;border-left:5px solid var(--primary);border-radius:0 6px 6px 0;">
+        <b style="color:#163A2D;font-size:15px;">待補項目逐項填寫</b>
+        <div style="font-size:13px;color:#44524C;margin-top:2px;">上方欄位涵蓋表件與固定章節。本區則列出依本案目前設定、計畫書仍會留下黃底【請補充】的每一個位置，逐項提供填寫框。填寫後該處即以正式內文輸出，不再留下黃底。未填者維持黃底，仍可於 Word 中續填。</div>
+      </div>
+      <div class="btnrow" style="margin:10px 0;">
+        <button class="btn sec" id="phScan" style="padding:7px 16px;font-size:14.5px;">掃描本案待補項目</button>
+        <button class="btn sec" id="phClear" style="padding:7px 16px;font-size:14.5px;">清空本區</button>
+      </div>
+      <div class="hint" style="margin-bottom:10px;">待補項目會隨第 1 至 6 節的設定而不同（例如校區、案件性質、是否已上傳教學品保報告書）。調整設定後請重新掃描。本區內容與上方欄位一併存入同一個資料檔，匯出匯入皆含在內。</div>
+      <div id="phMsg"></div>
+      <div id="phBox"></div>
     </div>
   </section>
 
@@ -956,17 +974,38 @@ function indScore(i){
   return {v: raw*ev, a, b, c, hasA, ev, mon, monSrc, raw, raw13, small, mid};
 }
 
-function suggestField(){
+/* 競爭領域建議。回傳陣列：單一領域會遺漏跨領域的競爭對手，故一案可對應多個領域。
+   順序為擬議名稱直接命中者優先，其次為所選產業對應者，最後才以學院補足。 */
+function suggestFields(){
   const ids = pickedInds().map(i=>i.id);
   const col = document.getElementById('college').value;
-  if(ids.includes('construct')||ids.includes('green')) return 'civil';
-  if(ids.includes('ai')||ids.includes('ic')) return 'ai';
-  if(ids.includes('care')) return 'care';
-  if(ids.includes('design')) return 'vis';
-  if(ids.includes('retail')) return 'mkt';
-  if(ids.includes('travel')) return 'tour';
-  return {design:'arch', mgmt:'ba', info:'ai', cross:'ai'}[col] || 'arch';
+  const out = [];
+  const add = x => { if(x && FIELDS.some(f=>f.id===x) && out.indexOf(x) < 0) out.push(x); };
+  const nmEl = document.getElementById('draftName');
+  const nm = nmEl ? nmEl.value.trim() : '';
+  if(nm) FIELDS.forEach(f => { if(f.re.test(nm)) add(f.id); });
+  /* 以產業名稱與其關鍵詞比對領域，涵蓋第 2 節全部 46 項（重點產業、行業大類與替代指標） */
+  pickedInds().forEach(i => {
+    const txt = (i.name || '') + ' ' + ((i.kw || []).join(' '));
+    FIELDS.forEach(f => { if (f.re.test(txt)) add(f.id); });
+  });
+  if(ids.includes('construct')||ids.includes('green')||ids.includes('s_const')){ add('civil'); add('arch'); add('env'); }
+  if(ids.includes('ai')||ids.includes('ic')||ids.includes('s_info')){ add('ai'); add('mech'); }
+  if(ids.includes('care')||ids.includes('s_health')) add('care');
+  if(ids.includes('design')) { add('vis'); add('media'); }
+  if(ids.includes('retail')||ids.includes('s_whole')) add('mkt');
+  if(ids.includes('travel')||ids.includes('s_accom')) add('tour');
+  if(ids.includes('s_manu')) { add('mech'); add('ai'); }
+  if(!out.length) ({design:['arch','inter'], mgmt:['ba','mkt'], info:['ai','mis'], cross:['ai','ba']}[col] || ['arch']).forEach(add);
+  return out.slice(0, 5);
 }
+/* 目前勾選的競爭領域。未勾選任何項目時退回建議組合，避免篩選結果為空 */
+function selFields(){
+  const ids = [...document.querySelectorAll('.fdc')].filter(c=>c.checked).map(c=>c.value);
+  const use = ids.length ? ids : suggestFields();
+  return FIELDS.filter(f => use.indexOf(f.id) >= 0);
+}
+function selFieldName(){ return selFields().map(f=>f.n).join('、'); }
 function suggestLevel(){
   // 碩士層級的競爭對手同時包含日間碩士班與碩士在職專班：許多日間碩士班實際招收的也是在職生
   return {dept:['B0'], prog:['B0'], group:['B0'], master:['M0','M2'], masterPT:['M2','M0']}[document.getElementById('unitType').value] || ['B0'];
@@ -1040,13 +1079,13 @@ function applyUnitSpec(){
 let COMP = [], OWNROWS = [];
 
 function buildComp(){
-  const f  = FIELDS.find(x=>x.id===document.getElementById('fieldSel').value);
+  const fds = selFields();
   const lvs= selLevels();
   const kw = document.getElementById('kwFilter').value.trim();
   const cat= document.getElementById('catSel').value;
   const all = DEPTS.filter(d=>lvs.some(l=>l.f(d))).map(d=>({...d, s:SCHOOLS[d.si]}))
     .filter(d=>cat==='ALL' || d.s.cat===cat)
-    .filter(d=>f.re.test(d.n))
+    .filter(d=>fds.some(f=>f.re.test(d.n)))
     .filter(d=>!kw || d.n.includes(kw) || d.s.n.includes(kw));
   OWNROWS = all.filter(d=>d.s.n===OWN);
   COMP = all.filter(d=>d.s.n!==OWN)
@@ -1126,7 +1165,7 @@ function compStats(){
   const catSelV=document.getElementById('catSel');
   window.__CS={n:sel.length, schools, priv, nU, nT, qTot, wAvg, bad, ownRate, ownName, th,
     lvName:selLevelName(), law:selLaw(), byLv, byLvStat, catName:catSelV.options[catSelV.selectedIndex].text,
-    field:FIELDS.find(x=>x.id===document.getElementById('fieldSel').value).n,
+    field:selFieldName(), fieldN:selFields().length,
     total:COMP.length, list:sel};
   box.innerHTML=`<div class="score-row" style="margin:12px 0;">
     <div class="sc"><div class="k">納入評估校系</div><div class="v">${sel.length}<small> ／ 全國 ${COMP.length}</small></div></div>
@@ -2006,24 +2045,29 @@ function buildTransform(inds,ovs,total,gateFailed){
 
 /* ============ 事件 ============ */
 // 競爭領域與學制下拉選單
-const fs=document.getElementById('fieldSel');
-fs.innerHTML=FIELDS.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
+const fieldBox=document.getElementById('fieldBox');
+fieldBox.innerHTML=FIELDS.map(f=>`<label class="opt" style="margin-bottom:0;"><input type="checkbox" class="fdc" value="${f.id}">
+  <span class="t"><b style="font-size:14.5px;">${f.n}</b></span></label>`).join('');
+function setFields(ids){ document.querySelectorAll('.fdc').forEach(c=>{
+  c.checked=ids.indexOf(c.value)>=0; c.closest('.opt').classList.toggle('on',c.checked); }); }
 const lvBox=document.getElementById('lvBox');
 lvBox.innerHTML=LEVELS.map(l=>`<label class="opt" style="margin-bottom:0;"><input type="checkbox" class="lvc" value="${l.id}">
   <span class="t"><b style="font-size:14.5px;">${l.n}</b></span></label>`).join('');
 function setLevels(ids){ document.querySelectorAll('.lvc').forEach(c=>{
   c.checked=ids.includes(c.value); c.closest('.opt').classList.toggle('on',c.checked); }); }
 let fsTouched=false, lsTouched=false;
-fs.addEventListener('change',()=>{fsTouched=true;});
+document.querySelectorAll('.fdc').forEach(c=>c.addEventListener('change',()=>{
+  fsTouched=true; c.closest('.opt').classList.toggle('on',c.checked); if(COMP.length) buildComp(); }));
 document.querySelectorAll('.lvc').forEach(c=>c.addEventListener('change',()=>{
   lsTouched=true; c.closest('.opt').classList.toggle('on',c.checked); if(COMP.length) buildComp(); }));
 function applySuggest(){
-  if(!fsTouched) fs.value=suggestField();
+  if(!fsTouched) setFields(suggestFields());
   if(!lsTouched) setLevels(suggestLevel());
 }
 applySuggest();
 function refreshAuto(){ applyCaseSpec(); applyUnitSpec(); applySuggest(); applyUnitSpec(); buildEvidence(); buildJobAdvice(false); if(COMP.length) buildComp(); }
 ['college','unitType','campus','quota'].forEach(id=>document.getElementById(id).addEventListener('change',refreshAuto));
+document.getElementById('draftName').addEventListener('blur',()=>{ if(!fsTouched) setFields(suggestFields()); });
 // 來源班別選單
 const su=document.getElementById('srcUnit');
 su.innerHTML = OWNALL.slice().sort((a,b)=>a.n.localeCompare(b.n,'zh-Hant'))
@@ -2057,13 +2101,16 @@ document.getElementById('clearInds').addEventListener('click',()=>{
 document.getElementById('lvAll').addEventListener('click',()=>{ lsTouched=true; setLevels(LEVELS.map(l=>l.id)); if(COMP.length) buildComp(); });
 document.getElementById('lvNone').addEventListener('click',()=>{ lsTouched=true; setLevels([]); if(COMP.length) buildComp(); });
 document.getElementById('lvSuggest').addEventListener('click',()=>{ lsTouched=false; setLevels(suggestLevel()); if(COMP.length) buildComp(); });
+document.getElementById('fdAll').addEventListener('click',()=>{ fsTouched=true; setFields(FIELDS.map(f=>f.id)); if(COMP.length) buildComp(); });
+document.getElementById('fdNone').addEventListener('click',()=>{ fsTouched=true; setFields([]); if(COMP.length) buildComp(); });
+document.getElementById('fdSuggest').addEventListener('click',()=>{ fsTouched=false; setFields(suggestFields()); if(COMP.length) buildComp(); });
 document.getElementById('suggestJobs').addEventListener('click',()=>buildJobAdvice(true));
 document.getElementById('clearJobs').addEventListener('click',()=>{
   document.querySelectorAll('.job').forEach(c=>{c.checked=false;c.closest('.opt').classList.remove('on');});
 });
 buildEvidence(); buildJobAdvice(false);
 document.getElementById('loadComp').addEventListener('click',buildComp);
-fs.addEventListener('change',buildComp);
+/* 競爭領域已改為核取方塊，改由 .fdc 的事件處理 */
 document.getElementById('kwFilter').addEventListener('keydown',e=>{if(e.key==='Enter')buildComp();});
 function tick(mode){ document.querySelectorAll('.cmp').forEach(c=>{const d=COMP[+c.value];
   c.checked = mode==='all' ? true : (mode==='none' ? false : (mode==='privT' ? (d.s.priv&&d.s.cat==='T') : d.s.priv)); }); compStats(); }
@@ -2197,11 +2244,38 @@ function suppStat() {
     已填 <b>${filled}</b> ／ ${SUPPIDS.length} 項（${pct}%）。未填寫者於計畫書中仍以黃底【請補充】標示，不影響產出。</div>`;
 }
 
+/* ---------- 待補項目逐項對話框 ---------- */
+function phRender() {
+  const box = document.getElementById('phBox');
+  const msg = document.getElementById('phMsg');
+  let items;
+  try { items = scanPH(); }
+  catch (e) {
+    msg.innerHTML = `<div class="flag r">無法掃描待補項目：${e.message}。請先完成第 1 節至第 6 節的設定並執行評估。</div>`;
+    box.innerHTML = ''; return;
+  }
+  if (!items.length) {
+    msg.innerHTML = '<div class="flag g">依目前設定，計畫書不會留下待補項目。</div>';
+    box.innerHTML = ''; return;
+  }
+  const filled = items.filter(i => phVal(i.k)).length;
+  msg.innerHTML = `<div class="flag ${filled === items.length ? 'g' : 'b'}">本案共 ${items.length} 個待補項目，已填 ${filled} 項，尚缺 ${items.length - filled} 項。</div>`;
+  box.innerHTML = items.map(i => `<div class="fldwrap" style="margin-bottom:14px;">
+      <label class="fld" style="display:block;">${esc(i.t)}</label>
+      <textarea id="ph_${i.k}" rows="3" placeholder="貼上或輸入本項內容。可分多段，換行即分段。" style="width:100%;">${esc(phVal(i.k))}</textarea>
+    </div>`).join('');
+  box.querySelectorAll('textarea').forEach(e => e.addEventListener('input', () => {
+    PHV[e.id.slice(3)] = e.value; suppSave();
+  }));
+}
+
 /* 自動暫存於本機瀏覽器，避免重整後重填 */
 const SUPPKEY = 'newdept_supp_v1';
 function suppSave() {
   try {
     const o = {}; SUPPIDS.forEach(i => { const v = sv(i); if (v) o[i] = v; });
+    const p = {}; Object.keys(PHV).forEach(k => { if (phVal(k)) p[k] = PHV[k]; });
+    if (Object.keys(p).length) o._ph = p;
     localStorage.setItem(SUPPKEY, JSON.stringify(o));
   } catch (e) { /* 隱私模式或容量不足時略過 */ }
   suppStat();
@@ -2211,7 +2285,8 @@ function suppLoad() {
     const raw = localStorage.getItem(SUPPKEY);
     if (!raw) return;
     const o = JSON.parse(raw);
-    Object.keys(o).forEach(k => { const e = document.getElementById('sp_' + k); if (e) e.value = o[k]; });
+    if (o._ph) Object.keys(o._ph).forEach(k => { PHV[k] = o._ph[k]; });
+    Object.keys(o).forEach(k => { if (k === '_ph') return; const e = document.getElementById('sp_' + k); if (e) e.value = o[k]; });
   } catch (e) { /* 忽略 */ }
 }
 function suppExport() {
@@ -2220,12 +2295,16 @@ function suppExport() {
   ['caseType', 'srcUnit', 'unitType', 'college', 'campus', 'entryYear', 'quota', 'draftName'].forEach(k => {
     const e = document.getElementById(k); if (e) o['_' + k] = e.value;
   });
+  const p = {}; Object.keys(PHV).forEach(k => { if (phVal(k)) p[k] = PHV[k]; });
+  if (Object.keys(p).length) o._ph = p;
   return JSON.stringify(o, null, 2);
 }
 function suppImport(txt) {
   const o = JSON.parse(txt);
   let n = 0;
+  if (o._ph) { Object.keys(o._ph).forEach(k => { PHV[k] = o._ph[k]; n++; }); }
   Object.keys(o).forEach(k => {
+    if (k === '_ph') return;
     if (k.startsWith('_')) {
       const e = document.getElementById(k.slice(1));
       if (e && k !== '_ver' && k !== '_date') { e.value = o[k]; e.dispatchEvent(new Event('change')); n++; }
@@ -2394,7 +2473,25 @@ const H2 = t => wp(wr(t, { b: true, sz: 24 }), { before: 160, after: 60, line: 3
 const H3 = t => wp(wr(t, { b: true, sz: 24 }), { before: 120, after: 60, line: 300, ind: { left: 800 }, align: 'both' });
 const LI = (t, lv) => wp(wr(t, { sz: 24 }), { ind: { left: 480 + (lv || 0) * 320, first: 521 }, align: 'both', after: 0 });
 const BLANK = n => Array(n || 1).fill(wp('')).join('');
-const PH = t => wp(wr('【' + t + '】', { hl: 'yellow', b: true, sz: 24 }), { ind: { left: 480, first: 521 }, align: 'both', after: 0 });
+/* 待補項目。帶鍵的 PH 可在第 10 節產生對應對話框：
+   掃描模式只登錄不輸出；使用者已填寫者，輸出其內容為正式內文，不再輸出黃底待補。 */
+let PH_SCAN = null;
+const PHV = {};
+function phVal(k) { const v = k ? PHV[k] : ''; return (typeof v === 'string' && v.trim()) ? v.trim() : ''; }
+const PH = (t, k) => {
+  if (PH_SCAN) { if (k && !PH_SCAN.some(x => x.k === k)) PH_SCAN.push({ k: k, t: t }); return ''; }
+  const v = phVal(k);
+  if (v) return v.split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => T(s)).join('');
+  return wp(wr('【' + t + '】', { hl: 'yellow', b: true, sz: 24 }), { ind: { left: 480, first: 521 }, align: 'both', after: 0 });
+};
+/* 以目前設定試算本案會產生哪些待補項目 */
+function scanPH() {
+  const S = planState();
+  PH_SCAN = [];
+  try { chap1(S); chap2(S); chap3(S); chap4(S); planRest(S); }
+  catch (e) { PH_SCAN = null; throw e; }
+  const out = PH_SCAN; PH_SCAN = null; return out;
+}
 
 function tc(text, o) {
   o = o || {};
@@ -2486,9 +2583,9 @@ function planState() {
 /* ---------- 補充資料輔助 ---------- */
 /* 有填就輸出段落，沒填才輸出黃底待補 */
 const svPara = id => svLines(id).map(l => T(l)).join('');
-function supOr(ids, ph, lead) {
+function supOr(ids, ph, lead, k) {
   const list = (Array.isArray(ids) ? ids : [ids]).filter(i => sv(i));
-  if (!list.length) return PH(ph);
+  if (!list.length) return PH(ph, k);
   return (lead ? T(lead) : '') + list.map(i => svPara(i)).join('');
 }
 
@@ -2529,7 +2626,7 @@ function chap1(S) {
     if (C.wAvg < 80) x.push(T(`同類班別之名額加權平均新生註冊率為 ${C.wAvg.toFixed(1)}%，顯示既有供給端本身即面臨招生困難，本案須以明確之次領域區隔與實務導向定位切入，不宜以通用名稱正面競爭。此一區隔即為本案存在之理由。`));
     else x.push(T(`同類班別之名額加權平均新生註冊率為 ${C.wAvg.toFixed(1)}%，顯示該領域之人才培育管道運作尚屬穩健，市場對此類人才之吸納能力足以支持本案之設立。`));
   } else {
-    x.push(PH('請補充：全國同類系所之設置概況與招生情形，可由本系統第 5 節產出'));
+    x.push(PH('請補充：全國同類系所之設置概況與招生情形，可由本系統第 5 節產出', 'p_extscope'));
   }
 
   x.push(H2('（三）本校既有能量足以承接，不須另行建置'));
@@ -2543,11 +2640,11 @@ function chap1(S) {
     if (sv('founded')) base.push(`本系（所）創立於${sv('founded')}${sv('prevName') ? '，' + sv('prevName') : ''}。`);
     if (base.length) x.push(T(base.join('')));
     if (sv('hist')) x.push(svPara('hist'));
-    if (!base.length && !sv('hist')) x.push(PH('請補充：本系（所）創立年度、沿革'));
+    if (!base.length && !sv('hist')) x.push(PH('請補充：本系（所）創立年度、沿革', 'p_hist'));
   }
   if (sv('center')) { x.push(T('本系（所）設有下列研究中心或重點培育基地，為本案之既有基礎。')); x.push(svPara('center')); }
   if (sv('achieve')) { x.push(T('歷年重要教學與研究成果如下。')); x.push(svPara('achieve')); }
-  if (!sv('center') && !sv('achieve')) x.push(PH('請補充：既有研究中心或重點培育基地、歷年教學與研究成果'));
+  if (!sv('center') && !sv('achieve')) x.push(PH('請補充：既有研究中心或重點培育基地、歷年教學與研究成果', 'p_center'));
   // 系所沿革與既有能量：不論案件性質均應陳述
   const q1 = qaInsert('c1');
   if (q1) { x.push(T('本系（所）之沿革與既有能量如下。')); x.push(q1); }
@@ -2560,7 +2657,7 @@ function chap1(S) {
       ? '上開職類多屬需現場判斷、跨域整合或人際協作之工作型態，短期內不易被自動化工具取代，人才培育之投入具長期效益。'
       : '上開職類中部分屬例行性程度較高者，本案之課程規劃將以提升判斷、整合與協作能力為重點，避免培育方向與可自動化之作業內容重疊。'));
   } else {
-    x.push(PH('請補充：本案畢業生之主要就業職類，可由本系統第 3 節產出'));
+    x.push(PH('請補充：本案畢業生之主要就業職類，可由本系統第 3 節產出', 'p_jobs'));
   }
 
   x.push(H2('（五）符合法定設立條件'));
@@ -2575,9 +2672,9 @@ function chap1(S) {
     x.push(T(`本校招生中心於 115 年 12 月研擬之「院所系科轉型與新設建議」，就新設方向列出五項，其中屬優先評估者三項、第二順位者二項。本案與其所列「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）方向相符。本案並非個別系所之片面提議，而係校級規劃方向之具體落實。`));
   } else if (hit) {
     x.push(T(`本校招生中心於 115 年 12 月研擬之「院所系科轉型與新設建議」，就新設方向列出五項。本案所對接之產業與其所列「${hit.p.n}」（${hit.p.r === 1 ? '優先評估' : '第二順位'}）有關聯。`));
-    x.push(PH('請補充：本案之課程架構與就業職類，如何具體對接上述校級規劃方向。此處不宜僅以產業名稱相近作為論據'));
+    x.push(PH('請補充：本案之課程架構與就業職類，如何具體對接上述校級規劃方向。此處不宜僅以產業名稱相近作為論據', 'p_align_how'));
   } else {
-    x.push(PH('請補充：本案與本校校級規劃方向之對應關係。招生中心 115.12.17 初稿所列新設方向為高科技廠房設施工程、建築再生與安全診斷、文化科技與數位內容（以上優先評估），以及資訊安全與無人機應用、淨零碳管理（第二順位）'));
+    x.push(PH('請補充：本案與本校校級規劃方向之對應關係。招生中心 115.12.17 初稿所列新設方向為高科技廠房設施工程、建築再生與安全診斷、文化科技與數位內容（以上優先評估），以及資訊安全與無人機應用、淨零碳管理（第二順位）', 'p_align_which'));
   }
   x.push(T(`該件就現有系科所持之主張為「不改名、不整併；改課程、做曝光」，即現階段應優先以課程調整與招生曝光處理既有系科之招生問題。${S.conv || S.caseV === 'merge' || S.caseV === 'rename'
     ? `本案為${S.caseN}，係於既有組織架構下之調整，未新增系所數量，與該主張一致。`
@@ -2599,7 +2696,7 @@ function chap2(S) {
   const q2f = qaInsert('c2f');
   if (q2f) x.push(q2f);
   if (sv('axis')) { x.push(T('本案之核心課程主軸如下。')); svLines('axis').forEach((l, k) => x.push(LI((k + 1) + '. ' + l))); }
-  else x.push(PH('請補充：本案之核心課程主軸三至四項'));
+  else x.push(PH('請補充：本案之核心課程主軸三至四項', 'p_core'));
   x.push(H2('（二）人才培育架構'));
   x.push(T(`本案之人才培育採三元架構：${TALENT_FORMULA.join('、')}。此一架構係回應產業用人之實際樣態：單具本科專業而不諳數位工具者，難以進入現行作業流程；僅操作工具而無本科判斷能力者，所產出之成果無法承擔專業責任；二者兼備而無實作成果可供查驗者，於求職時無從證明其能力。三者缺一，培育即不完整。`));
   x.push(T('據此，本案之課程配置應使三者各有對應：本科專業由核心課程承擔，數位工具由工具類課程與課中實作承擔，實作成果則由實務專題、競賽、產學合作案與作品集承擔，並納入畢業門檻予以確保。'));
@@ -2621,7 +2718,7 @@ function chap2(S) {
     const st = S.E.ovs.filter(u => u.stopped);
     if (st.length) x.push(T(`其中${st.map(u => u.n).join('、')}業已停招，本案如涉及該領域之重新進入，應說明師資、課程與產業對接條件較停招當時有何實質改變。`));
     if (sv('diff')) x.push(svPara('diff'));
-    else x.push(PH('請補充：本案與上列既有單位之課程地圖對照表，標示共用基礎課程與專屬專業課程之比例'));
+    else x.push(PH('請補充：本案與上列既有單位之課程地圖對照表，標示共用基礎課程與專屬專業課程之比例', 'p_map'));
   } else {
     x.push(T('經檢核，本校現有系所與本案領域無直接重疊，本案具備明確之獨立定位。'));
   }
@@ -2629,7 +2726,7 @@ function chap2(S) {
   const q2i = qaInsert('c2i');
   if (q2i) x.push(q2i);
   if (sv('intl')) { x.push(T('本系（所）已建立之國際合作關係如下。')); x.push(svPara('intl')); }
-  if (!q2i && !sv('intl')) x.push(PH('請補充：本案之具體特色作法，例如業師協同教學、實務專題、產學合作專案、證照對應、國際交流等'));
+  if (!q2i && !sv('intl')) x.push(PH('請補充：本案之具體特色作法，例如業師協同教學、實務專題、產學合作專案、證照對應、國際交流等', 'p_feature'));
   return x;
 }
 
@@ -2647,14 +2744,14 @@ function chap3(S) {
     x.push(T(`依勞動部 115 年 6 月底職位空缺概況調查，${Sc.n}全國職缺 ${Sc.v.toLocaleString()} 個、職缺率 ${Sc.r.toFixed(1)}%、全時職缺平均對外招募時間 ${Sc.m} 個月，可作為本案畢業生就業市場容量之參考。`));
   }
   if (sv('localCo')) { x.push(T('本校所在縣市及鄰近區域之該產業規模如下。')); x.push(svPara('localCo')); }
-  else x.push(PH('請補充：本校所在縣市及鄰近區域之該產業廠商家數、從業人數，可查詢主計總處工業及服務業普查或經濟部工廠登記資料'));
+  else x.push(PH('請補充：本校所在縣市及鄰近區域之該產業廠商家數、從業人數，可查詢主計總處工業及服務業普查或經濟部工廠登記資料', 'p_region'));
   const q3 = qaInsert('c3'), q3p = qaInsert('c3p');
   if (q3) x.push(q3);
   if (q3p) x.push(q3p);
   if (sv('coopList')) { x.push(T('本系（所）已建立之在地產學合作對象如下。')); x.push(svPara('coopList')); }
-  if (!q3p && !sv('coopList')) x.push(PH('請補充：本系（所）已建立之在地產學合作對象、合作內容與起訖期間'));
+  if (!q3p && !sv('coopList')) x.push(PH('請補充：本系（所）已建立之在地產學合作對象、合作內容與起訖期間', 'p_coop'));
   if (sv('gov')) { x.push(T('本系（所）參與之地方政府委託案與區域型計畫如下。')); x.push(svPara('gov')); }
-  else x.push(PH('請補充：本系（所）參與之地方政府委託案、社區服務或區域型計畫'));
+  else x.push(PH('請補充：本系（所）參與之地方政府委託案、社區服務或區域型計畫', 'p_local'));
   x.push(H2('地區特色結語'));
   x.push(T('本案之區位條件使其在實習安排、業師延聘與產學合作上具備可及性，此一條件為計畫可行性之實質支撐，而非形式上之地理描述。'));
   return x;
@@ -2664,7 +2761,7 @@ function chap4(S) {
   const x = [];
   x.push(H1('四、本院、所、系、科、學位學程與國家社會人力需求評估'));
   if (S.camV === 'hsinchu' || S.camV === 'both') {
-    x.push(PH('請補充：本案於新竹湖口校區之空間取得時程。涵德樓、學以軒部分空間出租予臺鐵至 119 年 4 月，如本案於 119 學年度開辦，應說明空間釋出與招生時程之銜接'));
+    x.push(PH('請補充：本案於新竹湖口校區之空間取得時程。涵德樓、學以軒部分空間出租予臺鐵至 119 年 4 月，如本案於 119 學年度開辦，應說明空間釋出與招生時程之銜接', 'p_space'));
   }
   x.push(H2('（一）配合國家政策之人力需求'));
   x.push(T(`就國家投資之方向觀之，現階段資源配置集中於${NATL_INVEST.join('、')}三個面向。此三者並非彼此獨立：科技產業之擴張帶動廠房與基礎設施之需求，基礎建設之更新衍生既有建物再生與安全診斷之需求，文化內容產業則與數位技術之應用相互依存。本案之定位應置於此一結構中理解，而非僅就單一產業之缺口立論。`));
@@ -2672,7 +2769,7 @@ function chap4(S) {
   if (S.E.inds.length > 1)
     x.push(T(`本案另對接${S.E.inds.filter(i => i !== S.best.i).map(i => i.name).join('、')}等領域，各該領域之官方調查數值詳如本系統第 2 節佐證明細。`));
   if (sv('policy')) { x.push(T('本案對應之國家政策文件如下。')); x.push(svPara('policy')); }
-  else x.push(PH('請補充：本案對應之國家政策文件名稱與相關段落，例如國家發展計畫、淨零排放路徑、重點產業政策等'));
+  else x.push(PH('請補充：本案對應之國家政策文件名稱與相關段落，例如國家發展計畫、淨零排放路徑、重點產業政策等', 'p_policy'));
 
   x.push(H2('（二）本案與人力需求之對應關係'));
   if (S.E.jobs.length) {
@@ -2694,7 +2791,7 @@ function chap4(S) {
     if (row4) {
       x.push(T(`就對口群別而言，本案對應之群別為${row4.n}。北部（基北北桃竹竹宜）該群學生數由高三（115 學年度入學）${row4.g3.toLocaleString()} 人變為高一（117 學年度入學）${row4.g1.toLocaleString()} 人，${row4.d >= 0 ? '增加' : '減少'} ${Math.abs(row4.d)}%。${row4.d >= 0 ? '此為北部唯一成長之群別，為本案招生之有利條件。' : `該群北部每年級僅餘 ${row4.g1.toLocaleString()} 人，單一群別不足以支撐本案招生名額。`}`));
     } else {
-      x.push(PH('請補充：本案之對口高職群別，及該群別在本校主要招生區域之學生數變化'));
+      x.push(PH('請補充：本案之對口高職群別，及該群別在本校主要招生區域之學生數變化', 'p_grp'));
     }
     x.push(T('據此，計畫書應同時載明拓展普通科、綜合高中及跨區生源之具體作法，包括招生宣導對象之調整、銜接課程之設計，以及對非本科背景學生之補強機制。綜合高中學生升學率在九成以上，北部每年級約三千人，為本校目前較少經營而可優先爭取之對象。'));
     x.push(T(`留存方面，本校自請休學者中以「就讀學校、科系不符期待」占 ${DROPOUT.mismatch}% 為最高，並為${DROPOUT.rank}。本案之單位名稱、招生說明與實際課程內容應保持一致，並規劃入學前之課程說明及入學後之性向輔導機制，俾降低因認知落差所生之流失。`));
@@ -2705,7 +2802,7 @@ function chap4(S) {
     const est1 = S.src.r1 === null ? null : Math.round(S.src.q * S.src.r1 / 100);
     x.push(T(`生源承接自來源班別「${S.src.n}」。該班別 114 學年度核定名額 ${S.src.q} 人、新生註冊率 ${S.src.r1 === null ? '—' : S.src.r1 + '%'}${est1 !== null ? `（推估實際註冊約 ${est1} 人）` : ''}，113 學年度註冊率 ${S.src.r0 === null ? '—' : S.src.r0 + '%'}。本案招生名額之訂定已參酌上開實際註冊情形。`));
   } else {
-    x.push(PH('請補充：本案之學生來源分析，包含鄰近區域相關科系每年畢業生人數、本校相關系所之升學意願調查'));
+    x.push(PH('請補充：本案之學生來源分析，包含鄰近區域相關科系每年畢業生人數、本校相關系所之升學意願調查', 'p_source'));
   }
   if (S.E.CS && S.E.CS.list && S.E.CS.list.length) {
     x.push(T('他校相同或相近系所之招生情形如下表。'));
@@ -2945,8 +3042,9 @@ function planRest(S) {
       if (q) x.push(q);
       const own = restSupp(a[2]);
       if (own) x.push(own);
-      if (q || own) x.push(PH('請核對上列內容是否切合本案，並補充' + a[1]));
-      else { x.push(PH('本節由本系統預留空白，' + a[1])); x.push(BLANK(6)); }
+      const rk = 'r_' + (a[2] || 'c12');
+      if (q || own) x.push(PH('請核對上列內容是否切合本案，並補充' + a[1], rk));
+      else { x.push(PH('本節由本系統預留空白，' + a[1], rk)); if (!phVal(rk)) x.push(BLANK(6)); }
     });
   return x;
 }
@@ -3181,7 +3279,7 @@ function qaSummary() {
 /* ============ 評估報告產出 ============
    本頁以 iframe 形式內嵌，瀏覽器會封鎖 iframe 內的 window.print()，
    故改為產生獨立報告文件後於新視窗列印；新視窗被封鎖時改為下載 HTML 檔。 */
-const SYSVER='Ver.9', SYSVER_FILE='Ver09';
+const SYSVER='Ver.10', SYSVER_FILE='Ver10';
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pickedLabels(cls){
   return [...document.querySelectorAll('.'+cls)].filter(c=>c.checked)
@@ -3387,6 +3485,9 @@ document.getElementById('aiCopy').addEventListener('click', async ()=>{
   try{ await navigator.clipboard.writeText(ta.value); m.innerHTML='<div class="flag g">已複製提示詞。</div>'; }
   catch(e){ ta.select(); m.innerHTML='<div class="flag y">此環境無法自動複製，已為您選取全文，請按 Ctrl+C（Mac 為 Cmd+C）。</div>'; }
 });
+document.getElementById('phScan').addEventListener('click', phRender);
+document.getElementById('phClear').addEventListener('click', ()=>{
+  Object.keys(PHV).forEach(k=>delete PHV[k]); suppSave(); phRender(); });
 document.getElementById('suppExport').addEventListener('click', async ()=>{
   const nm=document.getElementById('draftName').value.trim().replace(/[^\u4e00-\u9fa5A-Za-z0-9 _-]/g,'');
   const fn=`計畫書補充資料${nm?'_'+nm:''}_${rocStamp()}.json`;
